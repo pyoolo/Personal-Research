@@ -1,0 +1,110 @@
+{
+ "livelli": [
+  {
+   "regime": "R1 apr13-giu15",
+   "media": 6366,
+   "mediana": 6571,
+   "p10": 4727,
+   "sett_negative": 0,
+   "N": 117
+  },
+  {
+   "regime": "R2",
+   "media": 2785,
+   "mediana": 2874,
+   "p10": 1234,
+   "sett_negative": 6,
+   "N": 242
+  },
+  {
+   "regime": "R3",
+   "media": 2252,
+   "mediana": 2578,
+   "p10": -605,
+   "sett_negative": 44,
+   "N": 352
+  }
+ ],
+ "assorbimento": [
+  {
+   "regime": "R1 apr13-giu15",
+   "dINV_per_100bp": -781,
+   "t": -0.8,
+   "dINV_per_1bn_flow": -380,
+   "t_f": -2.2,
+   "N": 116
+  },
+  {
+   "regime": "R2",
+   "dINV_per_100bp": 51,
+   "t": 0.2,
+   "dINV_per_1bn_flow": -381,
+   "t_f": -5.4,
+   "N": 242
+  },
+  {
+   "regime": "R3",
+   "dINV_per_100bp": 17,
+   "t": 0.1,
+   "dINV_per_1bn_flow": -29,
+   "t_f": -0.8,
+   "N": 352
+  }
+ ],
+ "episodi": [
+  {
+   "episodio": "Petrolio 2015-16",
+   "inv_inizio": 4117,
+   "inv_picco": 2296,
+   "dINV": -1821,
+   "min_nel_periodo": 308,
+   "flussi_ETF_cum": -43,
+   "max_2mesi_dopo": 6200
+  },
+  {
+   "episodio": "Q4 2018",
+   "inv_inizio": 2954,
+   "inv_picco": 1969,
+   "dINV": -985,
+   "min_nel_periodo": -624,
+   "flussi_ETF_cum": -3991,
+   "max_2mesi_dopo": 1747
+  },
+  {
+   "episodio": "Covid 2020",
+   "inv_inizio": 5113,
+   "inv_picco": 3095,
+   "dINV": -2018,
+   "min_nel_periodo": 2630,
+   "flussi_ETF_cum": -6403,
+   "max_2mesi_dopo": 4185
+  },
+  {
+   "episodio": "Stretta Fed 2022",
+   "inv_inizio": 828,
+   "inv_picco": -933,
+   "dINV": -1761,
+   "min_nel_periodo": -2355,
+   "flussi_ETF_cum": -11219,
+   "max_2mesi_dopo": -710
+  },
+  {
+   "episodio": "SVB 2023",
+   "inv_inizio": 2967,
+   "inv_picco": 1654,
+   "dINV": -1313,
+   "min_nel_periodo": 1219,
+   "flussi_ETF_cum": -168,
+   "max_2mesi_dopo": 2904
+  },
+  {
+   "episodio": "Dazi 2025",
+   "inv_inizio": 2152,
+   "inv_picco": 1099,
+   "dINV": -1053,
+   "min_nel_periodo": 709,
+   "flussi_ETF_cum": 512,
+   "max_2mesi_dopo": 978
+  }
+ ]
+}

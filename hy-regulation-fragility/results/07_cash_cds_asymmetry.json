@@ -1,0 +1,50 @@
+[
+ {
+  "regime": "R1",
+  "market": "HY",
+  "beta_tightening": 0.53,
+  "beta_widening": 0.52,
+  "t_asymmetry": -0.1,
+  "N": 147
+ },
+ {
+  "regime": "R1",
+  "market": "IG",
+  "beta_tightening": 0.52,
+  "beta_widening": 0.33,
+  "t_asymmetry": -0.9,
+  "N": 147
+ },
+ {
+  "regime": "R2",
+  "market": "HY",
+  "beta_tightening": 0.88,
+  "beta_widening": 0.97,
+  "t_asymmetry": 0.6,
+  "N": 242
+ },
+ {
+  "regime": "R2",
+  "market": "IG",
+  "beta_tightening": 0.55,
+  "beta_widening": 0.58,
+  "t_asymmetry": 0.2,
+  "N": 242
+ },
+ {
+  "regime": "R3",
+  "market": "HY",
+  "beta_tightening": 0.61,
+  "beta_widening": 0.91,
+  "t_asymmetry": 2.2,
+  "N": 353
+ },
+ {
+  "regime": "R3",
+  "market": "IG",
+  "beta_tightening": 1.03,
+  "beta_widening": 1.89,
+  "t_asymmetry": 1.6,
+  "N": 353
+ }
+]

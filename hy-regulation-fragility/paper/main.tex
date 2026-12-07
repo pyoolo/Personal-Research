@@ -1,0 +1,656 @@
+\documentclass[11pt,a4paper]{article}
+
+% ------------------------------------------------------------------
+% Packages
+% ------------------------------------------------------------------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage{threeparttable}
+\usepackage{enumitem}
+\usepackage{setspace}
+\usepackage[authoryear,round]{natbib}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xcolor}
+
+\captionsetup{font=small,labelfont=bf}
+\setlist{itemsep=2pt,topsep=4pt}
+\onehalfspacing
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+
+% ------------------------------------------------------------------
+\title{Post-2008 Regulation and the Fragility of High-Yield Credit\\in Market Shocks}
+% TODO: add surname, affiliation and e-mail
+\author{Paolo}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+We study whether post-2008 bank regulation has made high-yield (HY) corporate credit more fragile in market shocks, because holding or financing HY bonds now requires more capital and collateral. Using daily Bloomberg data from 2007 to November 2026 and weekly primary-dealer positions from the Federal Reserve Bank of New York, we test two mechanisms: the retreat of bank dealers (balance-sheet channel) and forced selling by leveraged investors and funds (collateral and flow channel). The evidence points to an illiquidity component in HY sell-offs that is specific to cash bonds and disappears only when someone supplies balance sheet. Dealers' net HY positions fell from USD 6.4 billion (2013--2015) to 2.8 billion after the Volcker rule and about 2.2 billion since 2020; three identification tests attribute the decline to regulation rather than to the 2014--2016 oil shock. Until 2020 dealers warehoused about 38\% of HY ETF redemptions; since then, almost none. Dealer inventory changes are linked to prices: dealers accumulate HY only when cash bonds trade cheap to CDS, and spreads widen in the following week when they do. Prices, by contrast, show no structural break in 2015, and the increase in shock sensitivity after 2020 is shared by investment-grade credit.
+
+\medskip
+\noindent\textbf{Keywords:} high yield, dealer balance sheets, Volcker rule, leverage ratio, ETF, fire sales, COVID-19.\\
+\noindent\textbf{JEL:} G12, G21, G23, G28.
+\end{abstract}
+
+% ==================================================================
+\section{Introduction}
+% ==================================================================
+
+This paper asks whether post-2008 regulation has made high-yield credit more fragile in market shocks because holding or financing it costs more capital and more collateral. The idea is simple: when a shock hits, nobody has the balance-sheet space to absorb the selling, so prices must fall until a buyer with free balance sheet appears.
+
+We distinguish two mechanisms that leave different footprints in the data.
+
+\paragraph{H1 -- Dealer channel (bank balance sheets).} Basel III, the leverage ratio and the Volcker rule raise the cost for banks of holding HY inventory. In shocks, dealers do not absorb selling. Predictions:
+\begin{enumerate}[label=H1.\arabic*]
+  \item cash bonds underperform index CDS, which do not require financing a security (the cash--CDS basis widens);
+  \item HY ETFs trade at a discount to NAV, because authorized participants, who are dealers, do not arbitrage;
+  \item HY spreads respond to bank capital over and above the equity market;
+  \item if the constraint is a period-end snapshot, quarter-end effects appear.
+\end{enumerate}
+
+\paragraph{H2 -- Leveraged-investor and collateral channel.} Haircuts, margins and collateral calls rise with volatility. Leveraged investors and funds facing redemptions must sell precisely when prices fall. Predictions:
+\begin{enumerate}[label=H2.\arabic*]
+  \item increases in volatility anticipate selling and spread widening;
+  \item ETF outflows anticipate further widening, especially in stress;
+  \item in stress, widenings are persistent (a spiral) and then reverse once forced selling ends;
+  \item an outside buyer with free balance sheet (the Fed) quickly closes the gap.
+\end{enumerate}
+
+The two channels reinforce each other: H2 generates the selling, H1 removes those who would absorb it. Our contribution is to measure both footprints on the same 2007--2026 sample, which includes recent shocks (SVB in 2023, the 2025 tariff shock) absent from the main literature, and to look jointly at quantities (dealer inventories, fund flows) and prices (spreads, basis, ETF discounts).
+
+Our main findings are six.
+\begin{itemize}
+  \item \textbf{Shock elasticity.} For every 1\% fall in the S\&P~500, HY spreads rise by about 1\% (in logs) between 2007 and 2019 and by 2\% since 2020. Investment grade (IG) shows the same jump (from 0.7 to 1.9), so the increase is not specific to HY.
+  \item \textbf{Dealer channel.} On 23 March 2020 the CDX HY tightened by 133~bp over two days while the cash index widened by 66~bp: the cash--CDS basis rose by almost 200~bp. In every shock since 2015 cash underperformed CDS. HY sensitivity to bank equity is significant only since 2020. We find no quarter-end effect.
+  \item \textbf{Collateral and flow channel.} In stress, HY ETF outflows anticipate further widening, and a rise in the VIX anticipates outflows. Since 2020, stress widenings are persistent and then almost fully reverse within three months, the signature of forced selling rather than a fundamental shock.
+  \item \textbf{Dealer inventories.} Primary dealers' net HY positions fell from USD 6.4 billion (2013--2015) to 2.8 billion after the Volcker rule and about 2.2 billion since 2020. In each of the six shocks since 2015 dealers sold HY while spreads widened. Until 2020 they warehoused about 38\% of HY ETF redemptions; since 2020, almost none. Three identification tests attribute the decline to regulation and not to oil.
+  \item \textbf{From quantities to prices.} Dealers accumulate HY only when cash trades cheap to CDS, and when they do, spreads widen in the following week (+0.39\% per USD billion, $t=2.5$). The level of inventories, by contrast, does not change the price impact of ETF outflows.
+  \item \textbf{Public balance sheet as the resolution.} The extension of the Fed facility to HY (9 April 2020) cut cash spreads by 86~bp in two days. The SLR exemption (1 April 2020) had no effect on HY.
+\end{itemize}
+
+Relative to the literature, our results confirm with aggregate data what \citet{bessembinder2018capital}, \citet{bao2018volcker} and \citet{rapp2026managing} find with dealer-level data, and are consistent with \citet{trebbi2021regulation} on the absence of a deterioration in average liquidity. We add three elements: a sample extending to 2026 with a test on regulatory relaxations, the collapse of dealers' absorption of ETF redemptions after 2020, and a direct link between changes in dealer inventories and prices.
+
+% ==================================================================
+\section{Regulatory background and literature}
+% ==================================================================
+
+Regulation did not arrive on a single day: it was phased in between 2010 and 2022 and partly relaxed from 2020. A ``before and after 2008'' comparison therefore identifies nothing, and we use successive regimes instead (Table~\ref{tab:timeline}).
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Regulatory timeline}
+\label{tab:timeline}
+\begin{tabularx}{\textwidth}{@{}lLl@{}}
+\toprule
+Date & Measure & Channel \\
+\midrule
+Jul 2010 & Dodd-Frank Act (including the Volcker rule) & Dealer \\
+Dec 2010 & Basel III: capital, leverage ratio, liquidity & Dealer \\
+Dec 2013 & Volcker rule: final regulation & Dealer \\
+21 Jul 2015 & Volcker rule: end of conformance period for proprietary trading & Dealer \\
+2016--2022 & Phased-in margin requirements for non-centrally cleared derivatives & Collateral \\
+2018 & Enhanced SLR for US G-SIBs in force & Dealer \\
+23 Mar and 9 Apr 2020 & Fed PMCCF and SMCCF, then extended to fallen angels and HY ETFs & Public backstop \\
+1 Apr 2020 -- Mar 2021 & Temporary exclusion of Treasuries and reserves from the SLR & Dealer (relaxation) \\
+25 Nov 2025 & eSLR recalibration, effective 1 April 2026 \citep{fed2025eslr} & Dealer (relaxation) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+% TODO: add primary-source citations for the 2010, 2013, 2016-2022, 2018 and 2020 SLR entries.
+
+\subsection{Regulation and market making in corporate bonds}
+
+The literature agrees that banks commit less capital to market making; it disagrees on how much this worsens measured liquidity in normal times. The disagreement narrows in stress episodes, where almost all studies find a deterioration.
+
+\citet{bessembinder2018capital} study TRACE data for 2006--2016: average execution costs do not rise, but capital commitment, turnover, block trades and trade size fall, and the decline comes from bank-affiliated dealers while non-bank dealers increase their role. \citet{dicknielsen2019cost} use index exclusions, a form of uninformed selling, and find that after the crisis the cost of immediacy roughly doubled for short-term IG bonds and more than tripled for speculative-grade bonds, in a low-inventory regime. \citet{choi2024customer} show that customers increasingly provide liquidity after the new rules, so average bid--ask spreads understate the true cost; in large trades that require dealer inventory, customers pay spreads 40--60\% wider than before the crisis.
+
+\citet{bao2018volcker} use rating downgrades as selling shocks: after the Volcker rule, stressed bonds are less liquid, Volcker-affected dealers do less market making, and non-affected dealers do not offset them. \citet{allahrakha2019volcker} estimate 20--45~bp of additional costs for customers of affected dealers. \citet{adrian2017dealer} link bond-level liquidity to the constraints of the institutions trading each bond: since 2014, bonds traded by more vulnerable institutions and by institutions with greater liquidity mismatch are less liquid.
+
+\citet{rapp2026managing} exploit intra-quarter variation in the intensity of Basel requirements: bank dealers cut inventories at quarter-ends, do not absorb regulatory selling pressure and pass it on to non-bank intermediaries at price concessions, IG bonds to institutional investors and HY bonds to non-bank dealers. The damage to liquidity comes mainly from non-risk-weighted rules. \citet{giannetti2024intermediary} find that after the introduction of the leverage ratio, bond mutual funds provide more liquidity in IG bonds, which however become more exposed to fund redemptions; the IG bonds most exposed to the constraint deteriorated most at the onset of COVID-19. In HY, already penalized by risk-weighted requirements, fund behavior does not change.
+
+The dissenting view is \citet{trebbi2021regulation}, who search for structural breaks in a large panel of corporate and Treasury liquidity measures without imposing break dates: they find no deterioration during periods of regulatory intervention and often find breaks towards higher liquidity. On the theoretical side, \citet{duffie2018postcrisis} shows that post-crisis rules raise the funding costs borne by bank shareholders and hence the price of balance-sheet space: market making remains possible, but only at a higher required extra return.
+
+\subsection{Funds, ETFs and fragility}
+
+The second strand studies who generates the selling, the H2 side of our hypothesis. \citet{goldstein2017investor} show that in corporate bond funds the illiquidity of assets creates a first-mover advantage among investors, a source of fragility. \citet{pan2017etf} study bond ETFs: authorized participants are also dealers in the underlying bonds, and when the two roles conflict, inventory management can distort arbitrage and generate large mispricing. \citet{ma2022mutual} find that in 2020 funds sold their most liquid assets first, Treasuries and high-quality corporates, with an estimated price impact of about a quarter of the rise in corporate yields. \citet{falato2021fragility} document large outflows sustained over weeks, strongest for funds with illiquid assets, which the Fed's purchase program reversed, especially for the most fragile funds. The theoretical backdrop is the margin--liquidity spiral of \citet{brunnermeier2009market} and the intermediary asset pricing of \citet{he2017intermediary}.
+
+\subsection{March 2020}
+
+COVID-19 is the laboratory common to both strands. \citet{ohara2021anatomy} analyze the microstructure of the crisis; dealers switched from buying to selling during the two crisis weeks. \citet{kargar2021corporate} find that the cost of immediate risky-principal trades surged, pushing customers to slower agency trades; customers' willingness to pay for immediacy rose by about 200~bp and subsided after the Fed announcements, while dealers' marginal costs did not fully subside. \citet{haddad2021selling} find bonds trading at a discount to CDS and ETFs at a discount to NAV, more for safe assets than for HY. The 23 March announcement helped IG but barely affected HY; the 9 April announcement moved both; the relaxation of the leverage ratio for Treasuries had no price effect. \citet{gilchrist2021smccf} find a particularly strong effect of 9 April on fallen angels, and \citet{damico2020impacts} reach similar conclusions using ETFs and CDX.
+
+\subsection{Where this paper fits}
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Positioning relative to the literature}
+\label{tab:positioning}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.2cm}LL@{}}
+\toprule
+Question & Literature & This paper \\
+\midrule
+Have bank dealers retreated? & Yes, in dealer-level TRACE data \citep{bessembinder2018capital,bao2018volcker,rapp2026managing} & Yes, also in aggregate NY Fed inventories, with a decline that tracks regulatory tightenings and relaxations (Section~\ref{sec:ident}) \\
+\addlinespace
+Has average liquidity worsened? & No, or little \citep{trebbi2021regulation,bessembinder2018capital} & No: no price break in 2015 (Section~\ref{sec:episodes}) \\
+\addlinespace
+And in shocks? & Yes \citep{bao2018volcker,dicknielsen2019cost,kargar2021corporate} & Yes, especially since 2020, with cash underperforming CDS (Sections~\ref{sec:episodes}, \ref{sec:dealer}, \ref{sec:covid}) \\
+\addlinespace
+Who absorbs the selling? & Funds and non-bank intermediaries, at a price \citep{choi2024customer,giannetti2024intermediary} & Until 2020 dealers warehoused 38\% of HY ETF redemptions; since 2020, almost none (Section~\ref{sec:dealer}) \\
+\addlinespace
+Does regulation hurt HY more? & The leverage ratio bites mainly on IG, since HY was already penalized by risk weights \citep{giannetti2024intermediary} & Consistent: since 2020 fragility rises as much in IG as in HY (Section~\ref{sec:episodes}) \\
+\addlinespace
+Regulation vs.\ public backstop? & The Fed backstop closes dislocations \citep{haddad2021selling,gilchrist2021smccf} & Shocks since 2020 reverse within three months; relaxing rules alone does not suffice (Section~\ref{sec:covid}) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Compared with TRACE-based studies, this paper gives up dealer-level granularity and gains two things: a sample extending to 2026 and the ability to observe quantities (inventories, flows) and prices (spreads, basis, discounts) jointly in the same shocks.
+
+% ==================================================================
+\section{Data and methodology}
+% ==================================================================
+
+We use daily Bloomberg data from 2 January 2007 to 17 November 2026 and the weekly net positions of primary dealers in corporate bonds and Treasuries published by the Federal Reserve Bank of New York \citep{nyfed2026pd}, from 3 April 2013 to 18 November 2026 (Table~\ref{tab:data}).
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Data}
+\label{tab:data}
+\begin{tabularx}{\textwidth}{@{}LLl@{}}
+\toprule
+Variable & Source / ticker & From \\
+\midrule
+Cash OAS: US HY, US IG, Pan-Euro HY & LF98OAS, LUACOAS, LP01OAS & 2007 \\
+Index CDS: CDX HY, CDX IG & CDX HY/IG CDSI GEN 5Y & 2011--2012 \\
+Total returns: US HY, US Treasury & LF98TRUU, LUATTRUU & 2007 \\
+ETF premium/discount to NAV: HYG, JNK, LQD, BKLN, IHYG & Price and FUND\_NET\_ASSET\_VAL & 2007--2011 \\
+HY ETF flows (HYG, JNK, USHY, SHYG, ANGL) & $\Delta$ shares outstanding $\times$ NAV & 2008 \\
+Volatility: VIX, MOVE, CDX HY implied vol & VIX, MOVE, VIXHY & 2007 (VIXHY 2012) \\
+Equity and banks & SPX, SX5E, BKX, SX7E & 2007 \\
+Dealer net positions: below-IG corporate, IG corporate, Treasuries & NY Fed Primary Dealer Statistics & 2013 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Data corrections.} In the source workbook, cash OAS series are stored in percentage points rather than basis points, so the pre-computed cash--CDS basis is off by a factor of 100; we recompute it. Rating-bucket indices (BB, B, CCC) are not available in our extract, so we cannot compare rating segments. Dealer below-IG positions are reported as a single series until December 2014 and by maturity bucket from January 2015; we sum the buckets and find no discontinuity at the break.
+
+\paragraph{Regimes.} We split the sample into four regimes (Table~\ref{tab:regimes}).
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Regulatory regimes}
+\label{tab:regimes}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Regime & Period & Content \\
+\midrule
+R0 & 2007--2010 & Crisis; rules not yet in force \\
+R1 & 2011 -- Jun 2015 & Transition: Basel III and Volcker announced \\
+R2 & Jul 2015 -- Feb 2020 & Volcker and leverage ratio fully in force \\
+R3 & Feb 2020 -- Nov 2026 & Fed credit backstop; SLR relaxations \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Baseline specification.} The main test is a weekly regression of the log change in the HY spread on the S\&P~500 return, allowing a different slope in down weeks, with Newey--West standard errors (4 lags):
+\begin{equation}
+\Delta \ln S^{HY}_t = \alpha + \beta\, r^{SPX}_t + \gamma \min\!\left(r^{SPX}_t, 0\right) + \delta\, \Delta y^{10Y}_t + \theta\, r^{WTI}_t + \varepsilon_t .
+\label{eq:baseline}
+\end{equation}
+The downside beta $\beta+\gamma$ measures by how much the spread rises, in percent, for every 1\% fall in equities. We estimate it by regime and compare it with the same quantity for IG. The remaining tests are described in the results sections.
+
+% ==================================================================
+\section{Results I: the collapse in stress episodes}
+\label{sec:episodes}
+% ==================================================================
+
+In all ten shocks since 2008, HY spreads widened between 2.7 and 5.2 times as much as IG spreads in basis points, with no trend over time (Table~\ref{tab:episodes}). What changes is speed: since 2011 half of the widening is reabsorbed within 15--36 days, against 114--121 days in 2008 and 2010.
+
+\begin{table}[htbp]
+\centering
+\caption{Stress episodes, 2008--2025}
+\label{tab:episodes}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llrrrrrrrrr@{}}
+\toprule
+Episode & Start $\to$ peak & Days & $\Delta$HY & $\Delta$IG & HY/IG & $\Delta$S\&P & Min HYG & $\Delta$basis & Half-life & HY excess \\
+ & & & (bp) & (bp) & & (\%) & disc.\ (\%) & HY (bp) & (days) & ret.\ 3m (\%) \\
+\midrule
+Lehman 2008 & 15/08/08 $\to$ 16/12/08 & 123 & 1,188 & 313 & 3.8 & $-29.7$ & $-8.4$ & -- & 121 & 16.0 \\
+Euro crisis 2010 & 26/04/10 $\to$ 25/05/10 & 29 & 185 & 48 & 3.9 & $-11.4$ & $-2.7$ & -- & 114 & 2.2 \\
+US downgrade 2011 & 07/07/11 $\to$ 04/10/11 & 89 & 365 & 103 & 3.5 & $-16.9$ & $-3.7$ & -- & 20 & 9.9 \\
+Taper tantrum 2013 & 10/05/13 $\to$ 25/06/13 & 46 & 108 & 24 & 4.5 & $-2.8$ & $-1.1$ & $+5$ & 17 & 3.3 \\
+Oil 2015--16 & 03/06/15 $\to$ 11/02/16 & 253 & 416 & 80 & 5.2 & $-13.5$ & $-0.7$ & $+170$ & 36 & 13.0 \\
+Q4 2018 & 03/10/18 $\to$ 03/01/19 & 92 & 234 & 52 & 4.5 & $-16.3$ & $-0.9$ & $+101$ & 29 & 6.7 \\
+COVID 2020 & 18/02/20 $\to$ 23/03/20 & 34 & 759 & 277 & 2.7 & $-33.6$ & $-1.3$ & $+176$ & 22 & 21.3 \\
+Fed tightening 2022 & 03/01/22 $\to$ 05/07/22 & 183 & 305 & 67 & 4.6 & $-20.1$ & $-1.2$ & $+33$ & 31 & 5.5 \\
+SVB 2023 & 06/03/23 $\to$ 24/03/23 & 18 & 127 & 29 & 4.4 & $-1.9$ & $-0.4$ & $+40$ & 20 & 4.2 \\
+Tariffs 2025 & 24/03/25 $\to$ 08/04/25 & 15 & 151 & 30 & 5.0 & $-13.6$ & $-0.7$ & $+11$ & 15 & 6.2 \\
+\bottomrule
+\end{tabular}}
+\par\smallskip
+\begin{minipage}{\textwidth}\footnotesize Peak is the maximum US HY OAS within the episode window; start is the minimum before the peak. HY basis is cash OAS minus CDX HY 5Y, available from 2012. Half-life is the number of days needed to reabsorb half of the widening. HY excess return is the HY total return minus Treasuries over the 91 days after the peak. Source: authors' calculations on Bloomberg data.\end{minipage}
+\end{table}
+
+Three facts emerge.
+\begin{enumerate}
+  \item \textbf{Cash always underperforms CDS.} In every shock since 2013 the basis widened, by 11 to 176~bp. This is prediction H1.1, although the effect is smaller in the last two episodes.
+  \item \textbf{HY ETF discounts have shrunk, not grown.} HYG reached $-8.4\%$ in 2008 and never fell below $-1.3\%$ after 2015, not even in March 2020, whereas LQD (IG) reached $-5.1\%$ in 2020. Prediction H1.2 finds no support in daily closing data.
+  \item \textbf{High returns follow the peak.} In the three months after each peak, HY outperformed Treasuries in every episode, by up to 21\% in 2020. Investors with free balance sheet at the peak were well rewarded, consistent with a price component driven by forced selling.
+\end{enumerate}
+
+Figure~\ref{fig:beta} compares the sensitivity to equity shocks across regimes. The HY downside beta is stable around 1 until 2019 and doubles from 2020. But IG does the same: the HY-minus-IG difference is not significant in any regime. In basis points, the HY reaction since 2020 (11~bp per 1\% fall) is similar to that of 2007--2010 (12~bp) from much lower spread levels. Greater fragility is therefore relative to spread levels and common to all credit, not a specific feature of HY.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_beta_regimes.pdf}
+\caption{Since 2020, credit spreads react twice as much to equity shocks, for HY and IG alike. Downside beta $\beta+\gamma$ from Equation~\eqref{eq:baseline}: percentage change in the spread per 1\% weekly fall in the S\&P~500, by regime. Weekly data 2007--2026; controls for the 10-year Treasury yield and oil; Newey--West standard errors.}
+\label{fig:beta}
+\end{figure}
+
+\paragraph{Relation to the literature.} The absence of a price break in 2015 is consistent with \citet{trebbi2021regulation}, who find no deterioration in average liquidity during regulatory interventions, and with \citet{bessembinder2018capital}, for whom average execution costs remain stable. That fragility rises as much in IG as in HY since 2020 has two mutually reinforcing explanations. \citet{giannetti2024intermediary} show that the leverage ratio bites mainly on IG, because HY was already penalized by risk-weighted requirements, and that IG became more exposed to fund redemptions after the leverage ratio. \citet{ma2022mutual} and \citet{haddad2021selling} show that in 2020 funds sold their most liquid assets first, that is, IG. Our ETF discounts point the same way: $-5.1\%$ for LQD against $-1.3\%$ for HYG in 2020. This differs from \citet{dicknielsen2019cost}, for whom the cost of immediacy rises more for speculative-grade bonds; the two are compatible, since a higher per-trade cost in HY does not imply a larger increase in index-level shock sensitivity.
+
+% ==================================================================
+\section{Results II: the dealer channel}
+\label{sec:dealer}
+% ==================================================================
+
+In quantities, the dealer channel is visible from 2015; in prices it emerges clearly only from 2020. Since 2020 HY responds to bank capital, and cash widens with CDS but lags when CDS recovers. In 2015--2019, the years in which rules were tightest, these price signals are weak.
+
+\paragraph{Bank capital.} We add to the baseline regression the return of the bank equity index in excess of the market (BKX minus S\&P~500 for the US, SX7E minus Euro Stoxx~50 for Europe). A negative coefficient means that HY spreads rise when banks underperform the market.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{HY spread sensitivity to bank excess returns}
+\label{tab:banks}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Regime & US banks $\to$ US HY & $t$ & Euro banks $\to$ Euro HY & $t$ \\
+\midrule
+R0 2007--10 & $+0.15$ & 2.5 & $-0.03$ & $-0.2$ \\
+R1 2011--Jun 15 & $-0.06$ & $-0.3$ & $-0.07$ & $-0.8$ \\
+R2 Jul 15--Feb 20 & $-0.03$ & $-0.3$ & $-0.19$ & $-1.4$ \\
+R3 2020--26 & $-0.27$ & $-3.1$ & $-0.16$ & $-1.5$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+In R3, holding the equity market constant, a 1\% underperformance of US banks raises the HY spread by 0.27\%. The R3 sample includes SVB, where the shock originated in banks. The positive sign in 2007--2010 reflects the crisis, when banks themselves were the source of the shock.
+
+\paragraph{Cash versus CDS.} We regress the weekly change in cash OAS on the change in the CDX, allowing different slopes in weeks when the CDX widens.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Asymmetric response of cash spreads to CDS}
+\label{tab:cashcds}
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+Regime & Market & bp cash per bp CDX & bp cash per bp CDX & $t$ asymmetry \\
+ & & (tightening) & (widening) & \\
+\midrule
+R1 (from 2012) & HY & 0.53 & 0.52 & $-0.1$ \\
+R2 & HY & 0.88 & 0.97 & 0.6 \\
+R3 & HY & 0.61 & 0.91 & 2.2 \\
+R3 & IG & 1.03 & 1.89 & 1.6 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Since 2020 HY cash follows CDS when it widens (0.91) but only by 61\% when it tightens. Cash bonds, which must be financed and held on balance sheet, fall with the derivative but recover more slowly.
+
+\paragraph{Quarter-ends.} If the constraint were a quarter-end balance-sheet snapshot, ETF discounts and the basis should worsen in the last three business days of each quarter. We find no significant effect on HYG, JNK, BKLN or the HY basis, either before or after 2015 (all $|t|<2$). The only exceptions are LQD after 2015 ($+0.07$ points, $t=2.0$) and the European HY ETF IHYG at year-ends before 2015 ($+0.22$ points, $t=2.3$), both of the opposite sign to that predicted. A null result is consistent with the US SLR, which for on-balance-sheet assets uses daily averages over the quarter rather than a period-end snapshot. It should be read alongside \citet{rapp2026managing} and \citet{giannetti2024intermediary}, who find sharp quarter-end contractions in bank-dealer inventories and worse liquidity in balance-sheet-intensive trades. The difference lies in the level of observation: they observe individual dealers and trades in TRACE, we observe index and ETF prices. If quarter-end selling is passed to funds and non-bank dealers at modest price concessions, the effect can be visible in microstructure but too small to show in indices.
+
+\paragraph{US versus Europe.} The Volcker rule applies only to US banks. The downside beta of HY on local equities rose by 0.87 in the US (from 1.28 to 2.15 between R0 and R3) and by 0.45 in Europe (from 1.00 to 1.45). The difference goes in the direction of H1, but the two areas also differ in monetary policy and index composition, so we treat it as indicative.
+
+\subsection{Dealer inventories}
+
+This is the most direct evidence on H1. Primary dealers held on average USD 6.4 billion of net HY positions between April 2013 and June 2015, 2.8 billion between July 2015 and February 2020 and about 2.2 billion since 2020 (Figure~\ref{fig:inventory} and Table~\ref{tab:invlevels}). In every shock since 2015 they sold HY while spreads widened, instead of absorbing customer selling.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_dealer_inventory.pdf}
+\caption{Since 2015 dealers hold less than half the HY they used to; in 2022 they were net short. Primary dealers' net positions in below-investment-grade corporate bonds, USD billion, monthly averages of weekly data; blue segments show regime means. Source: Federal Reserve Bank of New York, Primary Dealer Statistics (PDPOSCSBND-BEL until Dec 2014; sum of maturity buckets BELL13, BELG13, BELG5L10, BELG10 from 2015).}
+\label{fig:inventory}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Dealer net HY positions by regime}
+\label{tab:invlevels}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Regime & Mean (USD m) & 10th percentile (USD m) & Weeks net short \\
+\midrule
+R1 Apr 2013 -- Jun 2015 & 6,366 & 4,727 & 0 of 117 \\
+R2 Jul 2015 -- Feb 2020 & 2,785 & 1,234 & 6 of 242 \\
+R3 Feb 2020 -- Nov 2026 & 2,252 & $-605$ & 44 of 352 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The decline is gradual through 2015, with no jump at the January 2015 series break. It coincides with the end of the Volcker conformance period (July 2015) but also with the oil collapse, which hit energy HY; Section~\ref{sec:ident} separates the two. Since market size is not in our data, levels are not scaled.
+
+\paragraph{No absorption in shocks.} Between the start and the peak of every episode, dealers reduced their positions (Table~\ref{tab:invepisodes}). In 2022 dealers were net short while HY ETFs lost USD 11 billion of assets.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Dealer HY positions in stress episodes (USD million)}
+\label{tab:invepisodes}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Episode & Position at start & Position at spread peak & Change & Net HY ETF flows \\
+\midrule
+Oil 2015--16 & 4,117 & 2,296 & $-1,821$ & $-43$ \\
+Q4 2018 & 2,954 & 1,969 & $-985$ & $-3,991$ \\
+COVID 2020 & 5,113 & 3,095 & $-2,018$ & $-6,403$ \\
+Fed tightening 2022 & 828 & $-933$ & $-1,761$ & $-11,219$ \\
+SVB 2023 & 2,967 & 1,654 & $-1,313$ & $-168$ \\
+Tariffs 2025 & 2,152 & 1,099 & $-1,053$ & $+512$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Absorption of ETF flows.} We regress the weekly change in dealer positions on the change in HY spreads and on net HY ETF flows. When ETFs face redemptions, authorized participants (dealers) receive bonds and hold them, at least temporarily.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Dealer absorption of HY ETF redemptions}
+\label{tab:absorb}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Regime & Dealer positions per USD 1 bn of ETF outflow (USD m) & $t$ \\
+\midrule
+R1 Apr 2013 -- Jun 2015 & $+380$ & 2.2 \\
+R2 Jul 2015 -- Feb 2020 & $+381$ & 5.4 \\
+R3 Feb 2020 -- Nov 2026 & $+29$ & 0.8 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Until 2020 dealers warehoused about 38\% of ETF redemptions; since 2020, almost none. In stress weeks of 2015--2019, positions rose by USD 1.1 billion per 100~bp of widening ($t=3.3$, only 10 weeks); since 2020 the effect is nil (USD 146 million, $t=0.9$, 70 weeks). Since 2020 dealers have stopped acting as a buffer, consistent with the jump in fragility in R3.
+
+\paragraph{Relation to the literature.} Our aggregate inventories tell the same story as dealer-level data. \citet{bessembinder2018capital} find less capital committed by bank dealers; \citet{dicknielsen2019cost} describe a low-inventory regime in which the cost of immediacy doubled or tripled; \citet{ohara2021anatomy} observe dealers switching from buying to selling during the 2020 crisis weeks. In our data the decline between 18 February and 23 March 2020 is USD 2 billion in HY alone. The ETF result connects to \citet{pan2017etf}: authorized participants are also bond dealers, and when they have little balance-sheet space, ETF--bond arbitrage stalls. Who absorbs redemptions instead? \citet{choi2024customer} and \citet{giannetti2024intermediary} point to customers and funds, who provide liquidity but at a higher price, consistent with our finding that shocks since 2020 are sharper but then reverse: those who buy at the peak are paid to do so.
+
+% ==================================================================
+\section{Results III: the leveraged-investor and collateral channel}
+\label{sec:flows}
+% ==================================================================
+
+Footprints of forced selling are present: in stress, outflows anticipate further widening, and widenings are persistent and then reverse. The direct volatility--margin channel does not emerge robustly; without data on haircuts or margins, volatility is only a proxy.
+
+\paragraph{HY ETF flows.} Weekly net flows are the change in shares outstanding times NAV for HYG, JNK, USHY, SHYG and ANGL, as a percentage of assets. Stress weeks are those with the VIX above 25 in the previous week.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{HY ETF flows and spreads}
+\label{tab:flows}
+\begin{threeparttable}
+\begin{tabularx}{\textwidth}{@{}Lrr@{}}
+\toprule
+Effect & 2008 -- Jun 2015 & Jul 2015 -- 2026 \\
+\midrule
+Outflow of 1\% of assets $\to$ same-week $\Delta$ HY spread (\%) & $+0.73$ ($t$ 6.3) & $+0.43$ ($t$ 7.5) \\
+Outflow of 1\% in previous week, in stress $\to$ $\Delta$ HY spread (\%) & $+0.17$ ($t$ 2.0) & $+0.14$ ($t$ 1.5) \\
+1-point rise in VIX $\to$ next-week flow (\% of assets) & $-0.03$ ($t$ 0.7) & $-0.14$ ($t$ 2.4) \\
+\bottomrule
+\end{tabularx}
+\begin{tablenotes}\footnotesize
+\item Signs are expressed in terms of outflows: a positive value in the first two rows means outflows widen spreads. The lagged stress effect is the sum of the normal lagged effect and the stress interaction; the reported $t$ is that of the interaction.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+The contemporaneous effect partly reflects reverse causality (investors leave because prices fall) and should not be read as price impact. What matters is that since 2015 rising volatility anticipates outflows, and in stress outflows anticipate widening.
+
+\paragraph{Persistence in stress.} We estimate the weekly autocorrelation of HY spread changes, separating stress weeks. A deleveraging spiral produces self-reinforcing widenings.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Autocorrelation of weekly HY spread changes}
+\label{tab:persist}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Regime & Calm autocorrelation & Extra in stress & $t$ & Stress weeks \\
+\midrule
+R0 & 0.22 & $+0.13$ & 1.1 & 80 \\
+R1 & 0.05 & $+0.30$ & 1.5 & 21 \\
+R2 & 0.03 & $+0.21$ & 1.1 & 10 \\
+R3 & $-0.02$ & $+0.21$ & 3.1 & 68 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+In every regime, stress widenings tend to continue the following week. The effect is significant only in R3, which also has the most stress weeks.
+
+\paragraph{Overshooting and reversal.} After weeks with HY widening in the worst 5\% of the sample, we track the following 13 weeks.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Reversal after extreme widening weeks}
+\label{tab:reversal}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Regime & Events & Mean shock & $\Delta$ spread & HY excess ret. & Unconditional \\
+ & & (\%) & next 13w (\%) & next 13w (\%) & excess ret. (\%) \\
+\midrule
+R0 & 13 & 13.6 & $+17.0$ & $-5.3$ & 0.6 \\
+R1 & 6 & 12.2 & $-0.5$ & 0.4 & 0.7 \\
+R2 & 12 & 11.0 & $+4.4$ & $-1.3$ & 0.1 \\
+R3 & 21 & 14.8 & $-15.2$ & 3.7 & 1.7 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+In 2007--2010 shocks continued: they were fundamental (defaults and recession). Since 2020 shocks reverse, and buying after the peak earns twice the average. This is the signature of forced selling pushing prices beyond fundamentals, but also of a public backstop stopping the fall. Samples are small and windows overlap, so these numbers are descriptive.
+
+\paragraph{Volatility as a margin proxy.} If margins track volatility, a rise in VIX or MOVE should anticipate widening the following week, holding equities constant. The effect is significant only in 2015--2019 for the VIX ($+0.23\%$ per point, $t=2.1$); the MOVE has the opposite sign. At weekly frequency we find no robust volatility--margin channel; testing it properly would require repo haircut and CCP initial-margin data.
+
+\paragraph{Relation to the literature.} Persistence in stress is what \citet{goldstein2017investor} predict: in funds holding illiquid bonds, early redeemers have an advantage and redemptions feed on each other. \citet{falato2021fragility} observe in 2020 outflows lasting weeks that reversed only with the Fed program, matching our sequence of persistence followed by reversal. That rising VIX anticipates HY ETF outflows since 2015 is consistent with the link between bond-fund flows and aggregate illiquidity in \citet{goldstein2017investor}. The pure margin channel of \citet{brunnermeier2009market} does not emerge: funds transmit stress through redemptions rather than collateral calls.
+
+% ==================================================================
+\section{A natural experiment: March--April 2020}
+\label{sec:covid}
+% ==================================================================
+
+2020 is the cleanest test, because three different interventions arrived within three weeks. The public buyer that removed the market's need for balance sheet worked; relaxing the constraint on banks did not, at least for HY (Table~\ref{tab:covid} and Figure~\ref{fig:covid}).
+
+\begin{table}[htbp]
+\centering
+\caption{Two-day changes around 2020 policy announcements}
+\label{tab:covid}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llrrrrrrr@{}}
+\toprule
+Date & Event & $\Delta$ HY cash & $\Delta$ CDX HY & $\Delta$ HY basis & $\Delta$ IG OAS & $\Delta$ Euro HY & $\Delta$ HYG prem. & $\Delta$ S\&P \\
+ & & (bp) & (bp) & (bp) & (bp) & (bp) & (pts) & (\%) \\
+\midrule
+23/03/2020 & Fed announces PMCCF and SMCCF (IG only) & $+66$ & $-133$ & $+199$ & $-10$ & $+8$ & $+3.7$ & $+6.0$ \\
+01/04/2020 & Treasuries and reserves excluded from SLR & $+39$ & $+87$ & $-48$ & $+7$ & $-4$ & $-0.1$ & $-2.3$ \\
+09/04/2020 & SMCCF extended to fallen angels and HY ETFs & $-86$ & $-83$ & $-3$ & $-20$ & $-40$ & $+2.8$ & $+1.4$ \\
+12/05/2020 & ETF purchases begin & $+13$ & $+35$ & $-22$ & $-2$ & $+3$ & $-0.5$ & $-3.8$ \\
+\bottomrule
+\end{tabular}}
+\par\smallskip
+\begin{minipage}{\textwidth}\footnotesize Changes from the close before the event to the close of the following day.\end{minipage}
+\end{table}
+
+\begin{enumerate}
+  \item \textbf{23 March.} CDS HY recovers 133~bp while cash keeps falling (+66~bp of spread). The derivative, which requires no financing of a security, reacts to the announcement; the cash bond, which must be held on balance sheet, does not. The basis rises by 199~bp in two days: prediction H1.1 in its sharpest form in the whole sample.
+  \item \textbf{1 April.} The SLR exemption frees balance-sheet space, but for Treasuries and reserves, not HY. HY spreads rise. Relaxing the leverage ratio in general does not help an asset with high risk-based capital charges.
+  \item \textbf{9 April.} When the Fed becomes a direct buyer of HY (fallen angels and ETFs), cash tightens by 86~bp together with CDS. European HY, which the Fed did not buy, also tightens ($-40$~bp): part of the effect is lower global tail risk, not only liquidity.
+\end{enumerate}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_covid_cash_cds.pdf}
+\caption{March 2020: HY CDS recovered right after the Fed, cash bonds lagged. Daily closes, 14 February -- 30 June 2020. Vertical lines: (1) 23 March, Fed announces facilities for IG; (2) 1 April, SLR exemption; (3) 9 April, Fed extends purchases to HY and ETFs; (4) 12 May, ETF purchases begin. Source: Bloomberg (LF98OAS; CDX HY CDSI GEN 5Y SPRD).}
+\label{fig:covid}
+\end{figure}
+
+Between 23 and 26 March the CDX HY fell by 300~bp while cash fell by 141~bp. The cash--CDX gap, 388~bp on 26 March, was still 251~bp on 9 April and narrowed to 71~bp by 12 May: the gap closed mostly after the Fed became a direct HY buyer.
+
+\paragraph{Relation to the literature.} These numbers match \citet{haddad2021selling} on different data: 23 March helps IG but barely affects HY (in our data HY cash spreads rise by 66~bp while IG falls by 10), 9 April moves both, and the relaxation of the leverage ratio for Treasuries has no price effect. \citet{gilchrist2021smccf} find a particularly strong 9 April effect on fallen angels, the segment straddling IG and HY. \citet{kargar2021corporate} add a detail that explains the lag of cash: customers' willingness to pay for immediacy subsided right after the announcements, but dealers' marginal cost did not. Our cash--CDX gap, still 251~bp on 9 April, is the index-level version of the same phenomenon. The SLR exemption concerned Treasuries and reserves, so little could be expected for HY; still, freeing bank balance sheets did not move credit prices, whereas a public buyer did.
+
+% ==================================================================
+\section{Identification: regulation or oil?}
+\label{sec:ident}
+% ==================================================================
+
+The 2015 decline in dealer HY inventories coincides with the Volcker rule but also with the oil collapse. Three tests attribute it to regulation: the decline follows the regulatory calendar, it also affects investment grade (which does not depend on oil), and it does not reverse when oil and spreads return to their earlier levels.
+
+We use as comparison groups the primary dealers' net positions in IG corporates and in Treasuries. The Volcker rule exempts US government securities and covers all corporates; oil hits mainly HY; the leverage ratio hits the whole balance sheet.
+
+\paragraph{Test 1 -- Windows around 2015.}
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Dealer positions, oil and spreads around 2015}
+\label{tab:windows}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Period & HY & IG & Treasuries & WTI & US HY OAS \\
+ & (USD bn) & (USD bn) & (USD bn) & (USD) & (bp) \\
+\midrule
+Jul 2013 -- Jun 2014 (pre-oil) & 7.0 & 13.6 & 68.7 & 101 & 397 \\
+Jul -- Dec 2014 (oil $-50\%$) & 6.3 & 14.8 & 37.1 & 85 & 413 \\
+Jan -- Jul 2015 (eve of Volcker) & 4.6 & 12.1 & 19.9 & 53 & 459 \\
+Jul 2015 -- Jun 2016 (post-Volcker) & 2.4 & 6.9 & 65.8 & 41 & 620 \\
+Jul 2016 -- Dec 2017 (oil recovering) & 3.6 & 11.1 & 84.9 & 50 & 405 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+In the second half of 2014, with oil already halved, HY positions are almost unchanged and IG positions rise. The sharp decline comes after July 2015 and hits IG ($-43\%$) almost as much as HY ($-48\%$). In 2016--2017 the HY spread returns to its pre-oil level (405 vs.\ 397~bp), but HY positions remain at half (3.6 vs.\ 7.0 billion). After July 2015 Treasuries, exempt from Volcker, rise while corporates fall.
+
+\paragraph{Test 2 -- Letting the data choose the break.} We search for the month in which mean positions change most (structural break test with unknown date, monthly averages April 2013 -- December 2019).
+\begin{itemize}
+  \item \textbf{HY:} estimated break in February 2015; nearly as likely dates range from October 2014 to September 2015.
+  \item \textbf{IG:} estimated break in August 2015, with plausible dates between June and October 2015: one month after the Volcker deadline, in a market that oil barely affects.
+  \item \textbf{Controlling for oil and HY spreads:} the post-July-2015 shift remains $-2.7$ billion for HY ($t=-4.8$) and $-6.1$ billion for IG ($t=-3.8$). A shift in July 2014, at the start of the oil collapse, is not significant ($t=-1.1$ and $-0.6$).
+\end{itemize}
+With controls, the best break point moves to 2017--2018, close to the entry into force of the eSLR. The decline is not a single jump but a stepwise descent, consistent with phased-in rules.
+
+\paragraph{Test 3 -- Rules work in both directions.} Table~\ref{tab:regdates} reports the change in mean positions in the 26 weeks after each date relative to the 26 weeks before.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Dealer positions around regulatory dates (USD billion)}
+\label{tab:regdates}
+\begin{threeparttable}
+\begin{tabularx}{\textwidth}{@{}lLlrrrr@{}}
+\toprule
+Date & Event & Direction & HY & IG & Treasuries & $\Delta$ HY OAS (bp) \\
+\midrule
+10/12/2013 & Volcker final rule (announcement only) & tightening & $+0.4$ & $+2.5$ & $-51.5$ & $-76$ \\
+21/07/2015 & Volcker conformance deadline & tightening & $-1.8$ & $-4.4$ & $+32.7$ & $+137$ \\
+01/01/2018 & eSLR in force & tightening & $-1.2$ & $-2.9$ & $-2.4$ & $-18$ \\
+01/01/2020 & Volcker 2.0 & relaxation & $+1.2$ & $+1.5$ & $+7.6$ & $+221$ \\
+01/04/2020 & Temporary SLR exclusion & relaxation & $-0.1$ & $+0.7$ & $+23.1$ & $+165$ \\
+31/03/2021 & End of SLR exclusion & tightening & $-0.5$ & $-1.8$ & $-60.0$ & $-93$ \\
+01/04/2026 & eSLR recalibration & relaxation & $+0.4$ & $+1.1$ & $+19.0$ & $-9$ \\
+\bottomrule
+\end{tabularx}
+\begin{tablenotes}\footnotesize
+\item Mean of weekly net positions in the 26 weeks after minus the 26 weeks before each date. % TODO: verify the Volcker 2.0 effective date.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+All three tightenings in force reduce corporate inventories, HY and IG. All three relaxations raise IG, and HY in two cases out of three. The 2013 announcement moves nothing: what matters is entry into force, not the news. In 2018 HY positions fall by 1.2 billion with spreads almost unchanged ($-18$~bp), so the decline cannot be explained by a market shock.
+
+\paragraph{What remains open.} Treasury levels are dominated by the growth in government debt supply and are an imperfect control. The 2020 windows overlap with COVID-19. The 2026 data cover only seven months. Above all, the data aggregate all dealers: they show that the decline follows the rules, not that it is confined to the banks subject to them. That requires TRACE with dealer identifiers.
+
+% ==================================================================
+\section{From quantities to prices}
+\label{sec:link}
+% ==================================================================
+
+Dealer inventories affect prices through their changes, not their level. When dealers accumulate HY, spreads widen the following week; the level of inventories, by contrast, does not change how much ETF outflows move spreads. This links the inventory decline of Section~\ref{sec:ident} to the price collapses of Sections~\ref{sec:episodes}--\ref{sec:covid}. We use weekly (Wednesday) data, April 2013 -- November 2026 (710 weeks), with Newey--West standard errors (4 lags).
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Dealer inventories and prices}
+\label{tab:link}
+\begin{threeparttable}
+\begin{tabularx}{\textwidth}{@{}c>{\raggedright\arraybackslash}p{3.8cm}L>{\raggedright\arraybackslash}p{3cm}@{}}
+\toprule
+Test & Question & Result & Significance \\
+\midrule
+A & With low inventories, do ETF outflows move HY spreads more? & No. An outflow of 1\% of assets raises spreads by 0.70\% both with inventories above the median (0.71\%) and below (0.66\%) & Difference $t=-0.1$ \\
+\addlinespace
+B & Do dealer purchases coincide with a wider cash--CDS basis? & Yes. $+$USD 1 bn of inventory coincides with $+2.2$~bp of basis; in stress weeks $+24$~bp & $t=2.8$; stress $t=2.7$ (81 weeks) \\
+\addlinespace
+C & Do dealer purchases coincide with an HYG discount? & Yes, until 2020: $-0.033$ points of premium per billion; since 2020 $-0.012$ & $t=-2.1$ before 2020; $t=-0.6$ after \\
+\addlinespace
+D & Do dealer purchases anticipate widening? & Yes. $+$USD 1 bn of inventory in one week $\to$ $+0.39\%$ HY spread the next week; $+0.52\%$ excluding March--April 2020 & $t=2.5$; ex-COVID $t=4.0$ \\
+\bottomrule
+\end{tabularx}
+\begin{tablenotes}\footnotesize
+\item Tests B, C and D control for the S\&P~500 and Treasuries (B also for the CDX; C and D for the current or lagged HY spread).
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+Read together, the four tests give a consistent picture.
+\begin{enumerate}
+  \item \textbf{Dealers buy only at a discount (B).} They accumulate HY when cash is cheap relative to CDS, that is, when they are paid to do so. This is the prediction of \citet{duffie2018postcrisis}: balance-sheet space does not disappear, it becomes expensive. It also matches \citet{choi2024customer}, for whom liquidity demanders pay spreads 40--60\% wider.
+  \item \textbf{ETF arbitrage used to run through dealer balance sheets, and no longer does (C).} Until 2020 dealer purchases coincided with HYG discounts: authorized participants redeemed shares and took the bonds, as described by \citet{pan2017etf}. Since 2020 the link disappears, like the absorption of redemptions in Section~\ref{sec:dealer}.
+  \item \textbf{Warehousing is temporary (D).} When dealers accumulate, spreads widen the following week. The reading most consistent with \citet{rapp2026managing} is that dealers take on selling only briefly and then pass it to non-bank intermediaries at a price concession: the price adjustment comes when the warehouse is emptied. The result survives the exclusion of COVID and is stronger before 2020 ($+0.43\%$, $t=2.8$) than after ($+0.37\%$, $t=1.3$).
+  \item \textbf{Marginal cost, not the stock, matters (A).} That the level of inventories does not change the impact of outflows suggests the constraint is not how much dealers already hold but how costly it is to add more. This is consistent with \citet{kargar2021corporate}, for whom dealers' marginal costs rose in 2020 and did not fully subside.
+\end{enumerate}
+
+These are conditional correlations, not causal effects: dealers respond to prices as much as they move them. But the picture is consistent with the hypothesis: rules made balance-sheet space costly, dealers supply it only temporarily and at a discount, and the cost of this intermediation shows up in prices when selling arrives all at once.
+
+% ==================================================================
+\section{Limitations}
+% ==================================================================
+
+The data show that HY sell-offs have a liquidity and balance-sheet component. They do not allow us to attribute it with certainty to post-2008 regulation. There are four main limitations.
+\begin{enumerate}
+  \item \textbf{No true ``before''.} The sample starts in 2007, so the pre-regulation period coincides with the crisis itself. Regimes R1--R3 also differ in QE, rates, the growth of ETFs and private credit, and the presence of a Fed backstop since 2020. The jump in sensitivity in R3 is compatible with all of these.
+  \item \textbf{Partial measure of the constraint.} NY Fed inventories start in 2013 and are aggregated: they do not distinguish dealers subject to the rules from others, and they are not scaled by market size. We lack repo haircuts, CCP margins and an intermediary capital factor; bank equity is a noisy proxy for dealer capital.
+  \item \textbf{Indices, not individual bonds.} Cash OAS and CDX differ in constituents and duration, so we use only changes in the basis, not its level. Without rating buckets we cannot see whether the collapse concentrates in CCC or BB.
+  \item \textbf{Few episodes.} Tests on extreme shocks rest on 6--21 events per regime with overlapping windows; $t$-statistics are indicative.
+\end{enumerate}
+Clean identification requires bond- and dealer-level data (TRACE with dealer identifiers, as in \citealp{bao2018volcker}) to compare affected and unaffected dealers in the same shock.
+
+% ==================================================================
+\section{Conclusions}
+% ==================================================================
+
+The hypothesis holds in part. HY sell-offs contain a component of forced selling and missing balance sheet, visible in cash bonds and not in CDS, which closes when a public buyer arrives. On regulation the picture is mixed. Quantities are consistent with the hypothesis: dealers halved their HY inventories in 2015 and since 2020 no longer absorb ETF redemptions, and the tests of Section~\ref{sec:ident} attribute the decline to regulation rather than oil. Section~\ref{sec:link} links quantities to prices: dealers accumulate HY only at a discount and briefly, and spreads widen when they unload. These are conditional correlations, however, and aggregate data cannot separate banks from non-bank dealers. Fragility rises mainly from 2020, when rules were already being relaxed, and also affects IG.
+
+A reading consistent with all results is the following. Regulation shifted liquidity from bank balance sheets to funds and ETFs, that is, from those who absorb selling to those who generate it. Since 2020 the market knows that the Fed will intervene, which makes shocks sharper on the way down and faster on the way back.
+
+This reading brings together the two strands of the literature. The first \citep{bessembinder2018capital,bao2018volcker,dicknielsen2019cost,rapp2026managing} explains why dealers no longer absorb selling. The second \citep{goldstein2017investor,falato2021fragility,ma2022mutual} explains why selling arrives all at once. Neither suffices alone: fragile funds with dealers ready to absorb would produce contained shocks, and constrained dealers without mass redemptions would produce only higher transaction costs. It is the combination, fully visible since 2020, that produces the collapses. The policy lesson of \citet{haddad2021selling} and \citet{gilchrist2021smccf} fits here: when the two strands meet, the gap was closed by a public buyer, not by a relaxation of the rules.
+
+Next steps, in order of value: (i) scale dealer inventories by HY market size and add dealer transaction volumes from the same NY Fed statistics; (ii) add the intermediary capital factor of \citet{he2017intermediary} and the excess bond premium; (iii) obtain rating-bucket indices to test whether the collapse concentrates in CCC or fallen angels; (iv) move to dealer-level TRACE data.
+
+\bibliographystyle{apalike}
+\bibliography{references}
+
+\end{document}

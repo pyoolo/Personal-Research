@@ -1,0 +1,138 @@
+{
+ "T5_persistenza": [
+  {
+   "regime": "R0",
+   "rho_calmo": 0.22,
+   "rho_stress_extra": 0.13,
+   "t": 1.1,
+   "sett_stress": 80
+  },
+  {
+   "regime": "R1",
+   "rho_calmo": 0.05,
+   "rho_stress_extra": 0.3,
+   "t": 1.5,
+   "sett_stress": 21
+  },
+  {
+   "regime": "R2",
+   "rho_calmo": 0.03,
+   "rho_stress_extra": 0.21,
+   "t": 1.1,
+   "sett_stress": 10
+  },
+  {
+   "regime": "R3",
+   "rho_calmo": -0.02,
+   "rho_stress_extra": 0.21,
+   "t": 3.1,
+   "sett_stress": 68
+  }
+ ],
+ "T6_reversal": [
+  {
+   "regime": "R0",
+   "eventi": 13,
+   "shock_medio": 13.6,
+   "dopo4": 13.7,
+   "dopo13": 17.0,
+   "IG_dopo13": 18.1,
+   "HY_exret13": -5.3,
+   "uncond_exret13": 0.6
+  },
+  {
+   "regime": "R1",
+   "eventi": 6,
+   "shock_medio": 12.2,
+   "dopo4": 0.7,
+   "dopo13": -0.5,
+   "IG_dopo13": 7.8,
+   "HY_exret13": 0.4,
+   "uncond_exret13": 0.7
+  },
+  {
+   "regime": "R2",
+   "eventi": 12,
+   "shock_medio": 11.0,
+   "dopo4": -1.1,
+   "dopo13": 4.4,
+   "IG_dopo13": 8.8,
+   "HY_exret13": -1.3,
+   "uncond_exret13": 0.1
+  },
+  {
+   "regime": "R3",
+   "eventi": 21,
+   "shock_medio": 14.8,
+   "dopo4": -0.2,
+   "dopo13": -15.2,
+   "IG_dopo13": -12.5,
+   "HY_exret13": 3.7,
+   "uncond_exret13": 1.7
+  }
+ ],
+ "T7_vol": [
+  {
+   "regime": "R0",
+   "L_dVIX": 0.02,
+   "t_VIX": 0.2,
+   "L_dMOVE": 0.033,
+   "t_MOVE": 1.9
+  },
+  {
+   "regime": "R1",
+   "L_dVIX": -0.14,
+   "t_VIX": -1.1,
+   "L_dMOVE": 0.007,
+   "t_MOVE": 0.2
+  },
+  {
+   "regime": "R2",
+   "L_dVIX": 0.23,
+   "t_VIX": 2.1,
+   "L_dMOVE": -0.176,
+   "t_MOVE": -3.3
+  },
+  {
+   "regime": "R3",
+   "L_dVIX": 0.02,
+   "t_VIX": 0.2,
+   "L_dMOVE": -0.018,
+   "t_MOVE": -0.8
+  }
+ ],
+ "T7b_flussi": [
+  {
+   "periodo": "2008-mid15",
+   "impatto_flow": -0.73,
+   "t": -6.3,
+   "extra_stress": 0.28,
+   "t_st": 1.7,
+   "ritardato": 0.08,
+   "t_L": 1.0,
+   "ritardato_stress": -0.25,
+   "t_Lst": -2.0,
+   "VIX_prevede_flow": -0.032,
+   "t_vf": -0.7,
+   "flow_su_sconto": 0.04,
+   "t_fs": 0.9,
+   "sd_flow": 2.5
+  },
+  {
+   "periodo": "mid15-2026",
+   "impatto_flow": -0.43,
+   "t": -7.5,
+   "extra_stress": 0.01,
+   "t_st": 0.1,
+   "ritardato": 0.04,
+   "t_L": 0.9,
+   "ritardato_stress": -0.18,
+   "t_Lst": -1.5,
+   "VIX_prevede_flow": -0.142,
+   "t_vf": -2.4,
+   "flow_su_sconto": -0.02,
+   "t_fs": -2.0,
+   "sd_flow": 3.14
+  }
+ ]
+}

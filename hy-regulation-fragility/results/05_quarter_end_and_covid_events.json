@@ -1,0 +1,210 @@
+{
+ "T4_quarter_end": [
+  {
+   "serie": "HYG_PD",
+   "periodo": "pre-2015",
+   "QE": -0.043,
+   "t_QE": -0.2,
+   "YE_extra": 1.316,
+   "t_YE": 1.6,
+   "N": 1992
+  },
+  {
+   "serie": "HYG_PD",
+   "periodo": "2015-26",
+   "QE": 0.086,
+   "t_QE": 1.7,
+   "YE_extra": -0.032,
+   "t_YE": -0.4,
+   "N": 3099
+  },
+  {
+   "serie": "JNK_PD",
+   "periodo": "pre-2015",
+   "QE": 0.084,
+   "t_QE": 0.8,
+   "YE_extra": 0.952,
+   "t_YE": 1.4,
+   "N": 1821
+  },
+  {
+   "serie": "JNK_PD",
+   "periodo": "2015-26",
+   "QE": 0.07,
+   "t_QE": 1.7,
+   "YE_extra": -0.078,
+   "t_YE": -1.1,
+   "N": 3099
+  },
+  {
+   "serie": "LQD_PD",
+   "periodo": "pre-2015",
+   "QE": -0.12,
+   "t_QE": -0.5,
+   "YE_extra": 0.365,
+   "t_YE": 1.3,
+   "N": 2061
+  },
+  {
+   "serie": "LQD_PD",
+   "periodo": "2015-26",
+   "QE": 0.065,
+   "t_QE": 2.0,
+   "YE_extra": -0.035,
+   "t_YE": -0.8,
+   "N": 3099
+  },
+  {
+   "serie": "BKLN_PD",
+   "periodo": "pre-2015",
+   "QE": -0.073,
+   "t_QE": -1.9,
+   "YE_extra": 0.146,
+   "t_YE": 1.8,
+   "N": 974
+  },
+  {
+   "serie": "BKLN_PD",
+   "periodo": "2015-26",
+   "QE": -0.004,
+   "t_QE": -0.1,
+   "YE_extra": 0.059,
+   "t_YE": 0.7,
+   "N": 3099
+  },
+  {
+   "serie": "IHYG_PD",
+   "periodo": "pre-2015",
+   "QE": 0.066,
+   "t_QE": 0.7,
+   "YE_extra": 0.218,
+   "t_YE": 2.3,
+   "N": 1092
+  },
+  {
+   "serie": "IHYG_PD",
+   "periodo": "2015-26",
+   "QE": 0.039,
+   "t_QE": 0.9,
+   "YE_extra": 0.089,
+   "t_YE": 1.2,
+   "N": 3057
+  },
+  {
+   "serie": "IEAC_PD",
+   "periodo": "pre-2015",
+   "QE": 0.04,
+   "t_QE": 1.2,
+   "YE_extra": 0.006,
+   "t_YE": 0.1,
+   "N": 1400
+  },
+  {
+   "serie": "IEAC_PD",
+   "periodo": "2015-26",
+   "QE": 0.025,
+   "t_QE": 1.2,
+   "YE_extra": 0.057,
+   "t_YE": 1.8,
+   "N": 3055
+  },
+  {
+   "serie": "BASIS_HY",
+   "periodo": "pre-2015",
+   "QE": -0.916,
+   "t_QE": -0.1,
+   "YE_extra": -3.435,
+   "t_YE": -0.3,
+   "N": 602
+  },
+  {
+   "serie": "BASIS_HY",
+   "periodo": "2015-26",
+   "QE": -0.085,
+   "t_QE": -0.0,
+   "YE_extra": 8.407,
+   "t_YE": 1.0,
+   "N": 3099
+  },
+  {
+   "serie": "BASIS_IG",
+   "periodo": "pre-2015",
+   "QE": -1.987,
+   "t_QE": -1.0,
+   "YE_extra": 5.051,
+   "t_YE": 1.4,
+   "N": 840
+  },
+  {
+   "serie": "BASIS_IG",
+   "periodo": "2015-26",
+   "QE": 1.533,
+   "t_QE": 0.5,
+   "YE_extra": -2.605,
+   "t_YE": -0.7,
+   "N": 3099
+  }
+ ],
+ "T8_eventi_2020": [
+  {
+   "data": "2020-03-23",
+   "evento": "Fed annuncia PMCCF/SMCCF (solo IG)",
+   "US HY OAS": 66.0,
+   "US IG corporate OAS": -10.0,
+   "Pan-Euro HY OAS": 8.0,
+   "CDXHY": -132.78,
+   "BASIS_HY": 198.78,
+   "HYG_PD": 3.68,
+   "JNK_PD": 3.33,
+   "LQD_PD": 5.59,
+   "BKLN_PD": 2.63,
+   "SPX": 6.0,
+   "VIX": -4.37
+  },
+  {
+   "data": "2020-04-01",
+   "evento": "Esenzione SLR (Treasury e riserve)",
+   "US HY OAS": 39.0,
+   "US IG corporate OAS": 7.0,
+   "Pan-Euro HY OAS": -4.0,
+   "CDXHY": 86.7,
+   "BASIS_HY": -47.7,
+   "HYG_PD": -0.14,
+   "JNK_PD": -0.26,
+   "LQD_PD": -0.55,
+   "BKLN_PD": -1.13,
+   "SPX": -2.26,
+   "VIX": -2.63
+  },
+  {
+   "data": "2020-04-09",
+   "evento": "SMCCF esteso a fallen angels ed ETF HY",
+   "US HY OAS": -86.0,
+   "US IG corporate OAS": -20.0,
+   "Pan-Euro HY OAS": -40.0,
+   "CDXHY": -82.78,
+   "BASIS_HY": -3.22,
+   "HYG_PD": 2.83,
+   "JNK_PD": 3.25,
+   "LQD_PD": 1.41,
+   "BKLN_PD": 1.28,
+   "SPX": 1.44,
+   "VIX": -1.68
+  },
+  {
+   "data": "2020-05-12",
+   "evento": "Inizio acquisti di ETF",
+   "US HY OAS": 13.0,
+   "US IG corporate OAS": -2.0,
+   "Pan-Euro HY OAS": 3.0,
+   "CDXHY": 35.13,
+   "BASIS_HY": -22.13,
+   "HYG_PD": -0.47,
+   "JNK_PD": -0.45,
+   "LQD_PD": 0.02,
+   "BKLN_PD": -0.33,
+   "SPX": -3.84,
+   "VIX": 7.71
+  }
+ ]
+}
