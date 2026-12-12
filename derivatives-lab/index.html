@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Derivatives Lab</title>
+<meta name="claude:search" content="An interactive derivatives laboratory: move sliders for spot, strike, volatility, rates and maturity and watch option prices, Greeks, P&L and volatility surfaces update live. Seven tabs cover Black-Scholes and Greeks, trader P&L and delta hedging, option strategies, the implied volatility surface, exotic options, pricing models and numerics, and FX, interest-rate and credit derivatives. Styled like a Bloomberg terminal: black screen, amber monospace type, dense panels and function-key tabs.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="top"><div class="wrap"><span>DLAB</span><span>PRICING &amp; RISK ANALYTICS · TEACHING EDITION</span><span id="clock"></span></div></div>
+<header><div class="wrap">
+<div class="cmd"><h1>DERIVATIVES LAB</h1><span class="go">&lt;GO&gt;</span></div>
+<p>An interactive pricing and risk workstation for learning derivatives. Every input reprices live, and every panel explains the mechanism behind the number: start with the key idea, run the suggested experiments, then check the theory below the charts.</p>
+<nav id="nav" aria-label="Sections"></nav>
+</div></header>
+<main><div class="wrap">
+<div id="loading">Loading the charting library…</div>
+<div id="tabs"></div>
+</div></main>
+<script src="js/engine.js"></script>
+<script src="js/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/plotly.js/2.35.2/plotly.min.js"></script>
+</body>
+</html>

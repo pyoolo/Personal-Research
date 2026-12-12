@@ -1,0 +1,10 @@
+{
+  "name": "derivatives-lab",
+  "version": "1.0.0",
+  "description": "Interactive derivatives pricing and risk workstation for learning: Black-Scholes, Greeks, hedging, strategies, vol surface, exotics, models, FX, rates and credit.",
+  "private": true,
+  "scripts": {
+    "test": "node tests/engine.test.js"
+  },
+  "license": "MIT"
+}
