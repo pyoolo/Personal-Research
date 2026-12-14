@@ -1,0 +1,583 @@
+% =====================================================================
+%  Quantitative Portfolio Management in High Yield: a simulation study
+%  Compile from this folder:  latexmk -pdf paper.tex
+%  Every number in the text comes from ../results/numbers.json and every
+%  table from ../results/tables (python scripts/run_all.py).
+% =====================================================================
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,mathtools,bm}
+\usepackage{microtype}
+\usepackage{booktabs,array,tabularx}
+\usepackage{graphicx}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage[authoryear,round]{natbib}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=black,citecolor=black,urlcolor=black}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf}
+
+\setlist{itemsep=2pt,topsep=4pt}
+\graphicspath{{../results/figures/}}
+
+\newcommand{\E}{E}
+\newcommand{\V}{V}
+\newcommand{\one}{\mathbf{1}_N}
+\newcommand{\w}{\bm{w}}
+\newcommand{\R}{\bm{R}}
+\newcommand{\T}{^{\top}}
+\newcommand{\mub}{\bm{\mu}}
+\newcommand{\thb}{\bm{\theta}}
+\newcommand{\alb}{\bm{\alpha}}
+\newcommand{\lab}{\bm{\lambda}}
+\newcommand{\tab}[1]{\input{../results/tables/#1.tex}}
+
+\title{\textbf{Quantitative Portfolio Management in High Yield}\\[4pt]
+\large Estimation error, Black--Litterman, factor policies, volatility timing\\ and unsystematic risk in a simulated corporate-bond market}
+\author{Paolo Mastrogiacomo\\ \small EDHEC Business School}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+We take the eight chapters of a Quantitative Portfolio Management course and apply each of them to one problem: building a
+portfolio of US high-yield (HY) corporate bonds. Because historical bond-level data are hard to obtain, we work in a transparent
+simulated market of 600 bonds over 30 years, with ratings, sectors, liquidity classes, mean-reverting spreads, stochastic volatility,
+defaults, calls and transaction costs. Knowing the data-generating process lets us check each method against the truth.
+HY returns have strong negative skewness and fat tails; a stale-priced fund overstates its annual Sharpe ratio by almost 50\%,
+which the \citet{lo2002} correction removes. Sample mean--variance portfolios fail completely out of sample, and the minimum-variance
+portfolios that beat $1/N$ before costs lose after realistic HY trading costs; only the long-only minimum-variance portfolio still beats $1/N$, and not significantly.
+Black--Litterman protects the investor from a wrong view, but its CAPM prior inherits the low-risk anomaly of HY: it expects CCC bonds
+to beat B bonds when the truth is the reverse. A benchmark-relative parametric policy on carry, value, quality and momentum
+earns a net Sharpe ratio of 1.24 against 0.72 for $1/N$. Volatility timing raises the gross Sharpe ratio of a multifactor portfolio
+but is destroyed by costs, even with netting. Finally, the first principal component explains 56\% of the variance of 60 test
+portfolios but only 4\% of the maximum squared Sharpe ratio; pricing unsystematic risk with a moderate bound improves on PCA, but the
+gain is fragile when the bound is chosen by cross-validation in 10-year windows. All code and data are public.
+\end{abstract}
+
+\noindent\textbf{Keywords:} high yield, corporate bonds, portfolio choice, estimation error, Black--Litterman, factor investing,
+parametric portfolio policies, volatility-managed portfolios, unsystematic risk.
+
+% =====================================================================
+\section{Introduction}
+% =====================================================================
+
+The course is built around one formula,
+\begin{equation}\label{eq:mv}
+  \w=\frac1\gamma\,\V[\R]^{-1}\big(\E[\R]-R_f\one\big),
+\end{equation}
+and around one problem: its inputs are estimated, $\E[\R]$ very imprecisely, and $\V[\R]^{-1}$ magnifies every error. The
+first half of the course measures the damage and cures it statistically (shrinkage); the second half uses economic structure:
+the CAPM in Black--Litterman, factor models and parametric policies, volatility timing, and a model in which unsystematic risk
+is priced.
+
+High yield is a demanding test bed for all of these ideas. Returns are driven by defaults, so they are skewed and fat-tailed.
+Bonds trade rarely, so reported prices are stale. The universe is large (thousands of bonds) and constantly renewed by defaults,
+calls and new issues, so $N$ is large relative to $T$ and survivorship bias is a real risk. Trading costs are an order of
+magnitude higher than for large stocks. And the asset class has its own factor literature: \citet{houweling2017} and
+\citet{israel2018} document size, low-risk, value, momentum and carry premia in corporate bonds, while \citet{dickerson2023}
+show that many of the factors proposed for bonds do not survive careful testing.
+
+Real bond-level HY data (TRACE, ICE indices) are expensive and messy. We therefore build a \emph{simulated} HY market
+(Section~\ref{sec:sim}) whose features are chosen to switch on, one by one, the problems studied in the course. The advantage
+is that the truth is known: we can compute the ``population'' moments from a 400-year simulation and check every estimate and
+every portfolio against them. The disadvantage is obvious: conclusions about the real HY market require real data. The paper
+is a learning device and a template; the code can be pointed at real data with few changes.
+
+Table~\ref{tab:map} maps each section to a chapter of the course and to the question an HY portfolio manager would ask.
+
+\begin{table}[ht]
+\centering\small
+\caption{Map of the paper: one chapter of the course per section.}\label{tab:map}
+\begin{tabularx}{\textwidth}{>{\raggedright}p{1.5cm}>{\raggedright}p{4.2cm}>{\raggedright}X>{\raggedright\arraybackslash}p{1.2cm}}
+\toprule
+Chapter & Question in HY & Tool & Section\\
+\midrule
+1. Data & Can I trust HY return histories? & SE of the mean, normality tests, survivorship, conditioning of $\hat V$ & \ref{sec:ch1}\\
+2. Performance & Is a fund's Sharpe ratio real? & Lo (2002) annualisation, SE of $\widehat{SR}$, JKM and bootstrap tests & \ref{sec:ch2}\\
+3. MV theory & Should HY be added to equities? & $SR_b>\rho\,SR_p$, tangency, risk shares & \ref{sec:ch3}\\
+4. Estimation error & How to optimise with many bonds? & GMV, constraints, Ledoit--Wolf, one-factor $V$, $1/N$ & \ref{sec:ch4}\\
+5. Black--Litterman & How to use a view on ratings? & reverse optimisation, pick matrix, $\Omega$ & \ref{sec:ch5}\\
+6. Factors, PPP & How to select bonds systematically? & credit factors, $\w_t=\w_{b,t}+F_t\thb/N_t$ & \ref{sec:ch6}\\
+7. Volatility timing & Cut exposure when credit is turbulent? & $f/\hat\sigma^2$, spanning, UMV vs CMV, netting & \ref{sec:ch7}\\
+8. Unsystematic risk & Is default-specific risk rewarded? & PCA, $\E\R^e=\beta\lab+\alb$, $\delta_{apt}$ & \ref{sec:ch8}\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% =====================================================================
+\section{A simulated high-yield market}\label{sec:sim}
+% =====================================================================
+
+\paragraph{Universe.} There are $N=600$ bond ``slots''. Each slot has a fixed rating (BB, B, CCC: 280, 240 and 80 slots), one of
+ten sectors and a liquidity class (liquid or illiquid). When a bond defaults or is called, a new bond with a new identifier takes its
+place; over 30 years 4{,}753 different bonds pass through the index and 534 default.
+
+\paragraph{Volatility and spreads.} Credit volatility follows a log-AR(1), $\ell_t=0.92\,\ell_{t-1}+\eta_t$, $\sigma_t=e^{\ell_t}$, and
+the credit factor $m_t$ is the sum of 21 daily shocks with volatility $\sigma_t$, so the realised variance $RV_t$ of month $t$ is
+observable at its end. Volatility rises when spreads widen (correlation 0.45). The log spread of bond $i$ is
+\begin{equation}\label{eq:spread}
+  \ln s_{it}=\ln\bar s_{r(i)}+\tilde u_{it}+\kappa\,\ell_t,\qquad
+  \tilde u_{it}=\rho\,\tilde u_{i,t-1}+\sigma_u\big(b\,m_t+c\,g_{j(i),t}+\sqrt{1-b^2-c^2}\,e_{it}\big),
+\end{equation}
+with $\bar s=(2.5\%,4.5\%,9\%)$, $\rho=0.97$, $\sigma_u=0.065$, $b=0.85$, a weak sector factor $g_{j,t}$ with loading $c=0.30$, and
+$\kappa=0.2$ (spreads widen in turbulent months).
+
+\paragraph{Returns.} The monthly excess return over Treasuries is carry minus the price effect of the spread change, plus a small
+unsystematic reward:
+\begin{equation}\label{eq:ret}
+  r_{it}=\frac{s_{i,t-1}}{12}-D_i\,(s_{it}-s_{i,t-1})+\alpha_i\quad\text{(no default)},\qquad r_{it}=-LGD\quad\text{(default)},
+\end{equation}
+with spread duration $D_i$ around 4.5, 3.8 and 3.0 years by rating and $LGD=60\%$. The monthly default probability is
+$\frac{PD_r}{12}e^{0.8\,u_{i,t-1}+0.7\,\ell_t}$ with $PD_r=(0.5\%,2.5\%,10\%)$ a year; realised default rates are 0.6\%, 2.9\% and
+11.6\%. The unsystematic reward $\alpha_i$ is a liquidity premium of 0.3\% a year for illiquid bonds, a small bond-specific term and a
+premium on the weak sector factors.
+
+\paragraph{What this design switches on.} Defaults give negative skewness; stochastic volatility gives fat tails and
+volatility clustering; replacements create survivorship bias; mean-reverting $\tilde u$ creates a \emph{value} premium (bonds whose
+spread is high relative to their rating peers tend to tighten); high expected losses on CCC bonds create a \emph{low-risk}
+(defensive) anomaly; and because spreads widen when volatility rises and then mean-revert, the expected return of the market is
+higher after turbulent months, but less than in proportion to its variance. Each of these features is used in one of the sections
+below.
+
+\paragraph{Costs.} One-way proportional costs (half bid--ask spreads) are 25, 40 and 80~bp for BB, B and CCC bonds, 1.5 times
+higher for illiquid bonds, and scale with $\sigma_t$ (clipped between 0.5 and 3). These are in the range usually quoted for HY and
+several times the 10--20~bp of large US stocks.
+
+\paragraph{Test assets.} Many methods need a moderate $N$. As in the course (and in \citealp{demiguel2009}), we use portfolios:
+60 equal-weighted test portfolios (10 sectors $\times$ 2 liquidity classes $\times$ 3 ratings), and 30 sector $\times$ rating
+portfolios with size-based market weights for Black--Litterman. Weights chosen at the end of month $t$ earn the return of month
+$t+1$; all estimation windows end at $t$. Out-of-sample (OOS) evaluations use a 120-month estimation window and cover the last
+240 months.
+
+% =====================================================================
+\section{Chapter 1: what the data can and cannot tell us}\label{sec:ch1}
+% =====================================================================
+
+\begin{table}[ht]
+\centering\small
+\caption{Descriptive statistics, 360 months. Annualised mean and volatility of excess returns, Sharpe ratio, skewness,
+kurtosis, Jarque--Bera statistic ($\chi^2_2$, 5\% critical value 6.0), 5\% CVaR and maximum drawdown.}\label{tab:desc}
+\resizebox{\textwidth}{!}{\tab{tab_ch1_descriptive}}
+\end{table}
+
+Table~\ref{tab:desc} shows the first lesson of Chapter~1: HY returns are not Normal. The equal-weighted index has skewness
+$-1.83$ and kurtosis 15.2 (JB $=2{,}439$), against $-0.47$ and 4.0 for equities (Figure~\ref{fig:data}). The left tail comes
+from defaults and from spread widening when volatility jumps. The Sharpe ratio falls with rating quality, from 0.44 (BB) to 0.11
+(CCC): CCC bonds pay the highest spreads but lose most of them to defaults.
+
+\paragraph{The mean is barely estimable.} The index earns 2.6\% a year with volatility 7.6\%. Its standard error is
+$7.6\%/\sqrt{30}=1.4\%$, so the 95\% confidence interval, $[-0.1\%,\ 5.4\%]$, contains zero after 30 years. Daily data would not
+help: only the first and last prices matter.
+
+\paragraph{The covariance matrix is ill-conditioned.} With $T=120$ months the $600\times600$ sample covariance matrix of the
+bonds has rank 119: it cannot be inverted. Even for the 60 test portfolios its condition number is about 40{,}000.
+
+\paragraph{Survivorship.} An index rebuilt from the bonds still alive at the end of the sample earns 4.1\% a year against 3.7\%
+for the true index over the same months, a bias of 0.4\% a year. The bias is smaller than for stocks because many exits are calls at
+par, but it is of the same order as the alphas HY managers try to capture.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{fig1_data.pdf}
+\caption{Left: monthly HY index returns against a Normal with the same mean and variance. Middle: median spread by rating.
+Right: true credit volatility $\sigma_t$ and its estimate from 21 daily shocks.}\label{fig:data}
+\end{figure}
+
+% =====================================================================
+\section{Chapter 2: measuring performance honestly}\label{sec:ch2}
+% =====================================================================
+
+\paragraph{Stale prices.} HY funds and indices often mark illiquid bonds with matrix or appraisal prices. Following
+\citet{getmansky2004}, we build a fund whose reported return smooths the true one,
+$r^{NAV}_t=0.6\,r_t+0.4\,r^{NAV}_{t-1}$. Its first-order autocorrelation is 0.47 (0.09 for the true index) and its reported
+volatility falls from 7.6\% to 5.2\%. Annualising the monthly Sharpe ratio with $\sqrt{12}$ gives 0.51, against 0.34 for the true
+index: smoothing makes the fund look almost 50\% better. The \citet{lo2002} multiplier $\eta(12)=12/\sqrt{12+2\sum_k(12-k)\rho_k}$ is
+2.50 instead of $\sqrt{12}=3.46$ and brings the annual Sharpe ratio back to 0.36, close to the truth.
+
+\paragraph{Sharpe ratios are noisy.} With $T=360$ the delta-method standard error of the annual Sharpe ratio is
+$\sqrt{12}\sqrt{(1+\tfrac12\widehat{SR}^2)/T}=0.18$, so the 95\% interval for the index Sharpe ratio of 0.34 is about
+$\pm0.36$. Every comparison below is therefore tested: with the \citet{jobson1981} test corrected by \citet{memmel2003} (JKM), which
+assumes IID Normal returns, and with a circular block bootstrap of the pairs of returns in the spirit of \citet{ledoit2008}, which
+does not. Given the fat tails of Table~\ref{tab:desc}, the bootstrap is the safer of the two; in practice the two $p$-values are close.
+
+\paragraph{Costs.} Weights drift between rebalancing dates; turnover is $\sum_n|w_{t+1,n}-w_{t+,n}|$ with
+$w_{t+,n}=w_{t,n}R_{t+1,n}/R_{t+1,p}$. Inside each test portfolio, defaulted and called bonds must also be replaced; we charge
+this at the same proportional cost.
+
+% =====================================================================
+\section{Chapter 3: should HY be added to an equity portfolio?}\label{sec:ch3}
+% =====================================================================
+
+Chapter~3 assumes the inputs are known. We take them from a 400-year simulation of the same economy. HY earns 2.6\% a year with
+volatility 5.9\% (annual Sharpe ratio 0.45); equities earn 6.2\% with volatility 14.0\% (0.44); the correlation is 0.65.
+
+\paragraph{The rule $SR_b>\rho\,SR_p$.} An investor holding equities should add HY if its Sharpe ratio exceeds the correlation times
+the Sharpe ratio of the current portfolio: $0.45>0.65\times0.44=0.29$. It does, by a wide margin, even though HY looks like
+``equity in disguise''. The tangency portfolio of the two assets holds 28\% equities and 72\% HY, with a Sharpe ratio of 0.49.
+
+\paragraph{Risk is not money.} A 60/40 equity/HY portfolio puts 40\% of the money but only 18\% of the risk in HY:
+$\text{risk share}_n=w_n\sigma_{np}/\sigma_p^2$.
+
+\paragraph{But the inputs are not known.} Estimated over the 30-year sample, the tangency weight of HY is 0.16 instead of
+0.72; estimated over rolling 10-year windows it ranges from 0.45 to 1.26 (Figure~\ref{fig:frontier}, right). Splitting HY by rating
+(left panel) makes things worse: with known inputs the tangency portfolio is long 203\% BB bonds and short B and CCC bonds, because
+CCC bonds are risky but poorly rewarded. This is Chapter~4's problem in miniature.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{fig3_frontier.pdf}
+\caption{Left: efficient frontier and capital market line with equities and the three rating buckets, population moments.
+Right: HY weight in the equity--HY tangency portfolio estimated on rolling 10-year windows, against its true value.}\label{fig:frontier}
+\end{figure}
+
+% =====================================================================
+\section{Chapter 4: estimation error with 60 HY portfolios}\label{sec:ch4}
+% =====================================================================
+
+We repeat the experiment of \citet{demiguel2009} on the 60 test portfolios: rolling 120-month windows, monthly rebalancing, 240
+OOS months, costs as in Section~\ref{sec:sim}. Table~\ref{tab:ch4} reports Sharpe ratios before and after costs, the average gross
+leverage $\sum_n|w_n|$, monthly turnover, and $p$-values for $H_0:SR=SR^{1/N}$ net of costs.
+
+\begin{table}[ht]
+\centering\small
+\caption{Out-of-sample performance on 60 HY test portfolios (240 months). Annual Sharpe ratios. MV uses $\gamma=5$ and holds the
+rest in cash. $p$-values test equality with $1/N$ net of costs (JKM; circular block bootstrap, 1{,}000 draws).}\label{tab:ch4}
+\resizebox{\textwidth}{!}{\tab{tab_ch4_estimation_error}}
+\end{table}
+
+\begin{itemize}
+\item \textbf{Sample mean--variance fails completely.} With $N/T=0.5$ the weights are absurd (average gross leverage above 900)
+and the gross Sharpe ratio is about zero. Using Ledoit--Wolf for $V$ alone does not fix it: the means are the problem.
+\item \textbf{Ignoring the means helps before costs.} The sample GMV has a gross Sharpe ratio of 0.55; shrinking the covariance
+matrix to Ledoit--Wolf \citep{ledoit2004} or to a one-factor model raises it to 1.08 and 0.98, well above 0.68 for $1/N$.
+\item \textbf{HY costs reverse the ranking.} These GMV portfolios are levered (gross leverage around 3) and trade about 12\% of
+the portfolio a month in assets that cost 25--120~bp to trade in normal times. After costs, Ledoit--Wolf GMV earns 0.32 and the sample GMV $-1.32$.
+\item \textbf{The short-sale constraint is the cure that survives.} The long-only GMV trades 7.5\% a month and earns 0.72 net
+of costs against 0.62 for $1/N$ ($p=0.12$). As in \citet{jagannathan2003}, the constraint works as shrinkage of the covariance
+matrix, and in HY its main benefit is lower turnover.
+\end{itemize}
+
+% =====================================================================
+\section{Chapter 5: Black--Litterman with a view on ratings}\label{sec:ch5}
+% =====================================================================
+
+\paragraph{Set-up.} We follow \citet{black1992} and \citet{he1999}. The 30 sector $\times$ rating portfolios have size-based market weights $\w_{mkt}$. Each month we estimate
+$\Sigma$ on the last 120 months, set $\gamma_{mkt}=SR_{mkt}/\sigma_{mkt}$ with an assumed $SR_{mkt}=0.5$ a year, back out
+$\mub_{capm}=\gamma_{mkt}\Sigma\w_{mkt}$, and blend with one relative view,
+\[
+  P=\tfrac1{10}\big(\underbrace{0,\dots}_{\text{BB}},\ \underbrace{+1,\dots}_{\text{B}},\ \underbrace{-1,\dots}_{\text{CCC}}\big),\qquad
+  q=\text{``B beats CCC by }q\text{''},
+\]
+with $\tau=1/120$ and $\Omega=P\tau\Sigma P\T$ (or $\Omega/10$ for a confident investor). The posterior is
+$\mub_{BL}=[(\tau\Sigma)^{-1}+P\T\Omega^{-1}P]^{-1}[(\tau\Sigma)^{-1}\mub_{capm}+P\T\Omega^{-1}q]$ and
+$\w_{BL}=\frac1{\gamma_{mkt}}\Sigma_{BL}^{-1}\mub_{BL}$.
+
+\paragraph{The CAPM prior is wrong in HY.} In the population, B bonds earn 3.0\% a year, CCC bonds 2.3\% and BB bonds 2.4\%. The
+CAPM, which rewards beta, implies the opposite ordering: on average over the OOS period $\mub_{capm}$ says CCC beats B by 1.4\% a year.
+The \emph{correct} view ($q=+0.76\%$) therefore disagrees with the prior, while the \emph{wrong} view we test (``CCC beats B by 2\%'')
+pushes in the same direction as the prior, only further.
+
+\begin{table}[ht]
+\centering\small
+\caption{Black--Litterman, 30 sector $\times$ rating portfolios, 240 OOS months. $p$-values test equality with the market portfolio
+net of costs. ``BL, no view'' equals $\w_{mkt}/(1+\tau)$, so its Sharpe ratio is the market's.}\label{tab:ch5}
+\tab{tab_ch5_bl}
+\end{table}
+
+\paragraph{Results.} Table~\ref{tab:ch5} reproduces the course's Python exercise in HY. Sample MV is useless net of costs
+($-0.79$). BL with no view is the market. The correct view raises the net Sharpe ratio from 0.71 to 0.87 (not significant,
+$p=0.39$); the wrong view lowers it to 0.58 ($p<0.01$), and to 0.49 if held with ten times more confidence. Being confident is costly
+even when right: with $\Omega/10$ the correct view trades twice as much and nets only 0.43. Table~\ref{tab:snap} shows the
+mechanics at the last date: only the assets in the view move (BB keeps $w_{mkt}/(1+\tau)$ exactly), and BL is a tilt of the market,
+while sample MV is long 1{,}324\% BB and short 552\% CCC.
+
+\begin{table}[ht]
+\centering\small
+\caption{Snapshot at the last date with the correct view, aggregated by rating. Weights in \%, expected returns in \% a year.}\label{tab:snap}
+\tab{tab_ch5_snapshot}
+\end{table}
+
+% =====================================================================
+\section{Chapter 6: credit factors and parametric portfolio policies}\label{sec:ch6}
+% =====================================================================
+
+\paragraph{Factors.} We build five long--short factors from bond characteristics, rebalanced monthly: \textbf{MKT} (equal-weighted
+index); \textbf{CARRY} (top minus bottom third by spread); \textbf{VALUE} (top minus bottom third by log spread relative to the
+median of the same rating, a simple version of the fair-spread regressions of \citealp{houweling2017}); \textbf{DEF} (BB minus CCC);
+\textbf{MOM} (six-month winners minus losers).
+
+\begin{table}[ht]
+\centering\small
+\caption{Credit factors, 359 months. Annual mean, volatility and Sharpe ratio, $t$-statistic of the mean, correlation with MKT,
+monthly bond-level turnover and annual trading cost.}\label{tab:fac}
+\tab{tab_ch6_factors}
+\end{table}
+
+Table~\ref{tab:fac} shows two HY-specific features. First, sorting on spreads loads on spread-duration risk: CARRY and VALUE have
+correlations of 0.99 and 0.91 with MKT and DEF has $-0.90$, so long--short credit factors are far from market-neutral unless
+duration-times-spread is controlled for. Second, trading costs are large: momentum turns over 90\% of its legs a month and costs 5.5\%
+a year, more than its gross premium of 0.9\%. Only VALUE ($t=5.0$) has a premium that is both large and significant, as designed.
+
+\paragraph{Fewer parameters.} For $N=600$ bonds the sample covariance matrix has 180{,}900 parameters, a one-factor model 1{,}802,
+a five-factor model 4{,}210, and a parametric policy with four characteristics only 4.
+
+\paragraph{Parametric policy.} Following \citet{brandt2009}, bond weights are the benchmark ($1/N$) plus tilts on standardised
+characteristics: carry, value, quality ($-$rating) and momentum,
+\begin{equation}\label{eq:ppp}
+  \w_t=\w_{b,t}+\frac{F_t\thb}{N_t},\qquad r_{p,t+1}=r_{b,t+1}+\thb\T\bm r_{c,t+1},\qquad \bm r_{c,t+1}=\frac{F_t\T\bm r_{t+1}}{N_t}.
+\end{equation}
+The absolute-utility solution of the course, $\thb=\frac1\gamma\V[\bm r_c]^{-1}(\E[\bm r_c]-\gamma C[\bm r_c,r_b])$, is unusable here:
+the characteristic portfolios are almost collinear with the benchmark, so the hedging term dominates and, with $\gamma=5$, gives
+coefficients of $-131$ (carry), $114$ (value) and $-72$ (quality). An HY manager is judged against a benchmark, so we use the
+benchmark-relative version, $\thb\propto\V[\bm r_c]^{-1}\E[\bm r_c]$, scaled to an ex-ante tracking error of 3\% a year (realised: 2.2\%),
+re-estimated every month on an expanding window.
+
+\begin{table}[ht]
+\centering\small
+\caption{Parametric policies, 239 OOS months, bond-level costs. $p$-values test equality with $1/N$ net of costs.}\label{tab:ppp}
+\tab{tab_ch6_ppp}
+\end{table}
+
+The policy earns a net Sharpe ratio of 1.24 against 0.72 for $1/N$ ($p<0.01$), with four parameters for 600 bonds
+(Table~\ref{tab:ppp}). The estimated coefficients (Figure~\ref{fig:ppp}) are stable and economically interpretable: long value,
+short carry, short quality. The carry and quality tilts largely offset, so the policy buys bonds that are cheap \emph{relative to their
+rating}. Momentum gets a coefficient close to zero; dropping it changes little. Costs take 0.8--0.9 of Sharpe ratio: turnover is
+56\% a month against 2.4\% for $1/N$.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{fig6_ppp.pdf}
+\caption{Left: parametric-policy coefficients estimated on an expanding window. Right: cumulative returns of the long--short factors.}\label{fig:ppp}
+\end{figure}
+
+% =====================================================================
+\section{Chapter 7: should HY exposure be cut when volatility is high?}\label{sec:ch7}
+% =====================================================================
+
+\paragraph{Single factors.} Following \citet{moreira2017}, we scale each factor by last month's realised variance of the credit
+factor, $f^\sigma_{t+1}=\frac{c}{RV_t}f_{t+1}$, and run the spanning regression $f^\sigma=\alpha+\beta f+\varepsilon$. We use the
+variance of the market for every factor, as in the multifactor approach of \citet{demiguel2024}. If $\mu_t=\gamma\sigma_t^2$ then
+$\alpha=0$.
+
+\begin{table}[ht]
+\centering\small
+\caption{Volatility-managed credit factors. Full-sample spanning regressions (alpha in \% a year, appraisal ratio AR), the
+in-sample combined Sharpe ratio $\sqrt{SR_f^2+AR^2}$, and the OOS Sharpe ratios of the factor and of the combination of $f$ and
+$f^\sigma$ estimated in real time (expanding window, last 239 months).}\label{tab:mm}
+\resizebox{\textwidth}{!}{\tab{tab_ch7_mm}}
+\end{table}
+
+Figure~\ref{fig:timing} (right) explains Table~\ref{tab:mm}. Sorting months by lagged volatility, the volatility of MKT next month
+rises from 3.5\% to 13.3\% a year, but its mean does not rise with it: it is highest in the middle quintiles (7.5\% and 6.2\%) and
+negative in the most turbulent one. The risk--return trade-off is weak, as \citet{moreira2017} find for equity factors. Yet the
+regressions find little: only VALUE has a significant alpha ($t=3.7$, $AR=0.70$). And, as \citet{cederburg2020} warn, the
+in-sample combination $\sqrt{SR_f^2+AR^2}$ cannot be earned: combining $f$ and $f^\sigma$ with weights estimated in real time
+\emph{lowers} the OOS Sharpe ratio for every factor (for VALUE from 1.88 to 1.34).
+
+\paragraph{Multifactor timing.} We then follow \citet{demiguel2024}. The weight of factor $k$ is
+$\theta_{k,t}=a_k+b_k/\sigma_t$ with $a_k,b_k\ge0$, chosen by mean--variance on the $2K$ ``assets''
+$(F_{k,t+1},\,F_{k,t+1}/\sigma_t)$, scaled
+to 10\% ex-ante volatility, and compared with the unconditional portfolio ($b_k=0$, UMV). Costs are computed at the bond level, either
+factor by factor or after netting trades across factors.
+
+\begin{table}[ht]
+\centering\small
+\caption{Unconditional (UMV) and volatility-conditional (CMV) multifactor portfolios of the five credit factors, 239 OOS months.
+Net Sharpe ratios with (a) costs computed factor by factor, (b) trades netted across factors, (c) netting and costs halved.
+TC: average monthly trading cost in \% of wealth.}\label{tab:dmu}
+\tab{tab_ch7_dmu}
+\end{table}
+
+Before costs, timing works: CMV beats UMV, 1.63 against 1.22 ($p<0.01$). After costs it fails (Table~\ref{tab:dmu}). Volatility
+timing doubles trading (1.45\% against 0.68\% of wealth a month) because leverage changes every month. Netting across factors saves
+about 16\% of the costs, as the triangle inequality guarantees, but not enough: both portfolios lose money net of costs, CMV more.
+Even with costs halved, CMV (0.28) loses to UMV (0.54). This is the critique of \citet{barroso2021}, amplified by HY trading costs.
+Two caveats: \citet{demiguel2024} optimise \emph{net} of costs, which we do not, and long--short HY factors that short bonds are
+themselves hard to implement.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{fig7_timing.pdf}
+\caption{Left: OOS Sharpe ratios of UMV and CMV before costs, after costs factor by factor, and after netting. Right: mean and
+volatility of next month's MKT return by quintile of lagged realised volatility.}\label{fig:timing}
+\end{figure}
+
+% =====================================================================
+\section{Chapter 8: is unsystematic risk rewarded in HY?}\label{sec:ch8}
+% =====================================================================
+
+\paragraph{PCs explain risk, not reward.} With the population moments of the 60 test portfolios, the first principal component
+(a credit ``market'') explains 55.6\% of the variance and the first five 65\%; the eigenvalue ratio of \citet{ahn2013} selects $K=1$.
+Yet the squared Sharpe ratio of the first PC is only 4.2\% of $SR^2_{\max}$, and five PCs still explain only 4.7\%
+(Figure~\ref{fig:pur}, left). Most of the attainable reward comes from differences in expected returns that are orthogonal to the
+dominant PCs: the liquidity premium, the priced weak sector factors and the low-risk anomaly across ratings. These are exactly the
+``tiny alphas that add up'' of the course, and the reason the under-diversified investors of \citet{merton1987}, which HY investors are, can
+be paid for unsystematic risk.
+
+\paragraph{Pricing alpha out of sample.} We estimate the PUR model of \citet{dellopreite2025} in a simplified form: $K$ PCs, betas by
+time-series regression, residual covariance shrunk with $\theta=N/(N+T)$, and the unconstrained alphas shrunk so that
+$\alb\T V_e^{-1}\alb\le\delta_{apt}^2$; then $\hat\w=\hat V_R^{-1}(\hat\beta\hat\lab+\hat\alb)$. PCA is the special case $\delta_{apt}=0$.
+We use rolling 120-month windows, each evaluated on the next 12 months, for 240 OOS months.
+
+\begin{table}[ht]
+\centering\small
+\caption{OOS Sharpe ratios, 60 test portfolios, rolling windows. Weights scaled to 1\% monthly ex-ante volatility in each window.}\label{tab:pur}
+\tab{tab_ch8_pur}
+\end{table}
+
+The right panel of Figure~\ref{fig:pur} shows the main result: allowing a moderate alpha raises the OOS Sharpe ratio of the
+one-factor model from 0.66 ($\delta=0$) to 0.77 ($\delta=0.1$ a month), above $1/N$ (0.71); too large a bound lets estimation noise
+back in and the Sharpe ratio falls to 0.62 at $\delta=0.5$. Choosing $\delta$ is the difficulty. Five-fold cross-validation inside
+each 10-year window picks values from 0 to 0.5, and the gain mostly disappears: 0.67 against 0.66 for PCA (Table~\ref{tab:pur}).
+Adding PCs does not substitute for pricing alpha: $K=3$ and $K=10$ do worse than $K=1$. The economics of Chapter~8 hold in this market;
+the estimation problem of Chapter~4 reappears in the choice of the tuning parameter.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{fig8_pur.pdf}
+\caption{Left: cumulative share of variance and of $SR^2_{\max}$ explained by the first $K$ PCs, population moments. Right: OOS
+Sharpe ratio of the one-factor PUR model as a function of a fixed bound $\delta_{apt}$.}\label{fig:pur}
+\end{figure}
+
+% =====================================================================
+\section{Conclusion}
+% =====================================================================
+
+Applied to high yield, the course's methods teach three lessons.
+
+\begin{enumerate}
+\item \textbf{Estimation error is worse than in equities.} Means are imprecise, $N$ exceeds $T$, and returns are skewed and
+stale-priced. Every portfolio rule that does not shrink fails, and every Sharpe ratio needs a test and, for funds, the Lo correction.
+\item \textbf{Costs decide.} Minimum-variance portfolios, factor portfolios and volatility timing all beat $1/N$ before costs; in HY
+most of them lose after costs. Rules with low turnover (long-only GMV, Black--Litterman tilts, benchmark-relative parametric
+policies) survive. Optimising net of costs, as \citet{demiguel2024} do, or constraining portfolio norms \citep{demiguel2009b}, is the natural next step.
+\item \textbf{Economic structure helps when it is right.} The parametric policy works because value is a real premium in this
+market. Black--Litterman's CAPM prior is wrong for HY ratings, and the prior still protects against a wrong view, but it also
+resists a correct one. The PUR model is right that unsystematic risk is rewarded, but choosing how much to trust the alphas is hard
+with 10 years of data.
+\end{enumerate}
+
+\paragraph{Limitations.} The market is simulated and calibrated by hand; one 30-year path is reported (the code makes it easy to
+repeat over many seeds). Bonds do not migrate across ratings; there is no interest-rate risk because returns are excess over
+Treasuries; costs are proportional with no price impact; the bootstrap is studentised with the JKM standard error rather than a HAC
+estimator. The natural extension is to run the same code on TRACE or index-constituent data.
+
+\paragraph{Reproducibility.} \texttt{python scripts/run\_all.py} regenerates the data, every table and figure, and
+\texttt{results/numbers.json}, which contains every number quoted in the text, in about 15 seconds.
+
+% =====================================================================
+\bibliographystyle{plainnat}
+\begin{thebibliography}{99}
+
+\bibitem[Ahn and Horenstein(2013)]{ahn2013}
+Ahn, S.~C. and Horenstein, A.~R. (2013). Eigenvalue ratio test for the number of factors. \emph{Econometrica}, 81(3), 1203--1227.
+
+\bibitem[Barroso and Detzel(2021)]{barroso2021}
+Barroso, P. and Detzel, A. (2021). Do limits to arbitrage explain the benefits of volatility-managed portfolios?
+\emph{Journal of Financial Economics}.
+
+\bibitem[Black and Litterman(1992)]{black1992}
+Black, F. and Litterman, R. (1992). Global portfolio optimization. \emph{Financial Analysts Journal}, 48(5), 28--43.
+
+\bibitem[Brandt et~al.(2009)]{brandt2009}
+Brandt, M.~W., Santa-Clara, P. and Valkanov, R. (2009). Parametric portfolio policies: exploiting characteristics in the
+cross-section of equity returns. \emph{Review of Financial Studies}, 22(9), 3411--3447.
+
+\bibitem[Cederburg et~al.(2020)]{cederburg2020}
+Cederburg, S., O'Doherty, M.~S., Wang, F. and Yan, X. (2020). On the performance of volatility-managed portfolios.
+\emph{Journal of Financial Economics}.
+
+\bibitem[Dello-Preite et~al.(2025)]{dellopreite2025}
+Dello-Preite, M., Uppal, R., Zaffaroni, P. and Zviadadze, I. (2025). Cross-sectional asset pricing with unsystematic risk.
+Working paper.
+
+\bibitem[DeMiguel et~al.(2009a)]{demiguel2009}
+DeMiguel, V., Garlappi, L. and Uppal, R. (2009). Optimal versus naive diversification: how inefficient is the $1/N$ portfolio
+strategy? \emph{Review of Financial Studies}, 22(5), 1915--1953.
+
+\bibitem[DeMiguel et~al.(2009b)]{demiguel2009b}
+DeMiguel, V., Garlappi, L., Nogales, F.~J. and Uppal, R. (2009). A generalized approach to portfolio optimization: improving
+performance by constraining portfolio norms. \emph{Management Science}, 55(5), 798--812.
+
+\bibitem[DeMiguel et~al.(2024)]{demiguel2024}
+DeMiguel, V., Mart\'in-Utrera, A. and Uppal, R. (2024). A multifactor perspective on volatility-managed portfolios.
+\emph{Journal of Finance}.
+
+\bibitem[Dickerson et~al.(2023)]{dickerson2023}
+Dickerson, A., Mueller, P. and Robotti, C. (2023). Priced risk in corporate bonds. \emph{Journal of Financial Economics}.
+
+\bibitem[Getmansky et~al.(2004)]{getmansky2004}
+Getmansky, M., Lo, A.~W. and Makarov, I. (2004). An econometric model of serial correlation and illiquidity in hedge fund returns.
+\emph{Journal of Financial Economics}, 74(3), 529--609.
+
+\bibitem[He and Litterman(1999)]{he1999}
+He, G. and Litterman, R. (1999). The intuition behind Black--Litterman model portfolios. Goldman Sachs Investment Management
+Research.
+
+\bibitem[Houweling and van Zundert(2017)]{houweling2017}
+Houweling, P. and van Zundert, J. (2017). Factor investing in the corporate bond market. \emph{Financial Analysts Journal}, 73(2), 100--115.
+
+\bibitem[Israel et~al.(2018)]{israel2018}
+Israel, R., Palhares, D. and Richardson, S. (2018). Common factors in corporate bond returns. \emph{Journal of Investment
+Management}.
+
+\bibitem[Jagannathan and Ma(2003)]{jagannathan2003}
+Jagannathan, R. and Ma, T. (2003). Risk reduction in large portfolios: why imposing the wrong constraints helps.
+\emph{Journal of Finance}, 58(4), 1651--1683.
+
+\bibitem[Jobson and Korkie(1981)]{jobson1981}
+Jobson, J.~D. and Korkie, B.~M. (1981). Performance hypothesis testing with the Sharpe and Treynor measures.
+\emph{Journal of Finance}, 36(4), 889--908.
+
+\bibitem[Ledoit and Wolf(2004)]{ledoit2004}
+Ledoit, O. and Wolf, M. (2004). A well-conditioned estimator for large-dimensional covariance matrices.
+\emph{Journal of Multivariate Analysis}, 88(2), 365--411.
+
+\bibitem[Ledoit and Wolf(2008)]{ledoit2008}
+Ledoit, O. and Wolf, M. (2008). Robust performance hypothesis testing with the Sharpe ratio. \emph{Journal of Empirical Finance},
+15(5), 850--859.
+
+\bibitem[Lo(2002)]{lo2002}
+Lo, A.~W. (2002). The statistics of Sharpe ratios. \emph{Financial Analysts Journal}, 58(4), 36--52.
+
+\bibitem[Memmel(2003)]{memmel2003}
+Memmel, C. (2003). Performance hypothesis testing with the Sharpe ratio. \emph{Finance Letters}, 1, 21--23.
+
+\bibitem[Merton(1987)]{merton1987}
+Merton, R.~C. (1987). A simple model of capital market equilibrium with incomplete information. \emph{Journal of Finance},
+42(3), 483--510.
+
+\bibitem[Moreira and Muir(2017)]{moreira2017}
+Moreira, A. and Muir, T. (2017). Volatility-managed portfolios. \emph{Journal of Finance}, 72(4), 1611--1644.
+
+\end{thebibliography}
+
+% =====================================================================
+\appendix
+\section{Repository and how each chapter maps to the code}
+% =====================================================================
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{>{\ttfamily}p{4.4cm}X}
+\toprule
+\normalfont\textbf{File} & \textbf{Content}\\
+\midrule
+hyqpm/simulate.py & the simulated HY market (Section~\ref{sec:sim}); \texttt{to\_long} gives the tidy bond-month panel of Chapter~1\\
+hyqpm/metrics.py & Sharpe ratio, moments, Jarque--Bera, Lo multiplier, JKM test, block bootstrap, turnover (Ch.~1--2)\\
+hyqpm/portfolios.py & MV, tangency, GMV, risk shares, long-only GMV, Ledoit--Wolf, one-factor $V$, Black--Litterman, PPP, PUR (Ch.~3--8)\\
+hyqpm/universe.py & test portfolios, characteristics, factor weights, bond-level trading costs with and without netting\\
+scripts/run\_all.py & one section per chapter; writes data, tables, figures and \texttt{numbers.json}\\
+data/ & \texttt{hy\_bond\_panel.csv.gz} (216{,}000 bond-months), \texttt{test\_assets\_60.csv}, \texttt{factors\_and\_state.csv}\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\end{document}
